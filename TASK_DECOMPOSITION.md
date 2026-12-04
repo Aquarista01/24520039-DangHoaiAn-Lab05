@@ -1,8 +1,9 @@
-# Foundation milestones
+# Exercise 0.1 · task decomposition
 
-| ID | Scope and files | Contract and acceptance | Verification | Status |
+All milestones start from the common foundation. References below are unique Git commit subjects, resolvable with git log --oneline.
+
+| Task | Files | Implementation contract and acceptance | Verification | Status / commit reference |
 |---|---|---|---|---|
-| F1 | Foundation · root guides and contracts | Define stable data, actions and branch boundaries before feature code | Inspect common tree and repository refs | Defined · 8b5f7ba |
-| F2 | Foundation · src, package files, browser configuration | Independent build and reusable demonstration records | npm ci and npm run build | Scaffold · 81c39b7 |
-| S1 | Local · provider and archive adapter | Filter, page and theme isolation work together | Browser integration | Planned |
-| S2 | Local · REST feed adapter | API truth, pending/error states and playback isolation | Browser and real database | Planned |
+| 0.1-1 | src/context/appReducer.js, initialState.js; tests/reducer.test.js | Pure action transitions, stable no-ops, immutable updates; dark/reels defaults | node --test tests/reducer.test.js | Planned |
+| 0.1-2 | src/context/*, src/components/ThemeToggle.jsx, src/App.jsx; tests/state.spec.js | Independent state/dispatch subscriptions, theme-specific rendering and effect synchronization; exercise controls | Edge browser interaction and render counter | Planned |
+| 0.1-3 | Root guides, verification and audit | Publish measured quality gates and Sprint 1 checks | Review branch tree and Git log | Planned |
