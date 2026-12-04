@@ -1,6 +1,6 @@
 # Lab 05 · Evidence Desk
 
-Đặng Hoài An · 24520039 · University of Information Technology, VNU-HCM  
+Đặng Hoài An · 24520039 · University of Information Technology, VNU-HCM
 Web Application Development · MSc. Trần Vĩnh Khiêm · GitHub Aquarista01
 
 Pure Reducer Architecture, Short-Video Reels, Real-Time & Agentic Web.
