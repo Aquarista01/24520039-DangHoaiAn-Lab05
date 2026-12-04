@@ -1,0 +1,26 @@
+Standalone verification on Linux · 4 December 2026
+Source commit 313f54d8864aacfa5ac1bbed8793f9f331b2156d
+Node 24.22.3 · Chromium 158
+
+$ node --test tests/*.test.js
+✔ defaults and all navigation transitions (0.853057ms)
+✔ replaying an endorsement preserves frozen inputs and unrelated identities (0.966658ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 82.038402
+
+$ npm run build
+✓ 36 modules transformed.
+✓ built in 961ms
+
+$ Playwright with installed Chromium
+✓  1 tests/layout.spec.js:4:3 › layout and control sizes at 375 (188ms)
+✓  2 tests/layout.spec.js:4:3 › layout and control sizes at 768 (123ms)
+✓  3 tests/layout.spec.js:4:3 › layout and control sizes at 1440 (123ms)
+✓  4 tests/state.spec.js:3:1 › pagination isolates theme and dispatch commits while theme propagates (215ms)
+4 passed (1.6s)
