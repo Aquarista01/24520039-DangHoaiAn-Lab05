@@ -8,3 +8,7 @@ Use React 19 functional components, createRoot, StrictMode, JavaScript modules, 
 - Render text through JSX. Keep credentials on the server. Accept only specified API inputs and return sanitized errors.
 - Avoid legacy callbacks, deprecated connection flags, DOM injection, legacy React APIs, UI frameworks and unnecessary state.
 - Define contracts and failing checks before each functional slice. Inspect diffs, run relevant checks, commit real changes atomically and record measured results. Keep integration adapters local.
+
+## Exercise-specific constraints
+
+Keep EvidenceGrid controlled by state and dispatch props. Derive the bounded page from the current list on every render. Use container width for grid columns and stable IDs for cards.

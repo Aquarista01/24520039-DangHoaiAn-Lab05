@@ -1,0 +1,4 @@
+.archive{container-type:inline-size}.filters,.pagination{padding-block:1rem}.records{display:grid;gap:1rem;grid-template-columns:minmax(0,1fr)}.record{border-top:3px solid var(--accent)}.record h3{font-size:1.45rem}.record dl{display:grid;grid-template-columns:auto 1fr;gap:.3rem .85rem}.record dd{margin:0}.record dt,small{color:var(--muted)}small{font-size:.85rem}.pagination output{align-self:center}
+@container (min-width:34rem){.records{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@container (min-width:58rem){.records{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.field{display:grid;gap:.4rem}
