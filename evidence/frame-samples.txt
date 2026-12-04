@@ -1,0 +1,4 @@
+Headless Chromium 158.0.8127.0 · 390 × 844 CSS pixels · one visible reel
+Window 1: 298 submitted frames / 5.0164 s = 59.41 frames/s; 289 callback intervals
+Window 2: 296 submitted frames / 5.0165 s = 59.01 frames/s; 281 callback intervals
+Window 3: 296 submitted frames / 5.0165 s = 59.01 frames/s; 291 callback intervals

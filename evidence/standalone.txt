@@ -1,0 +1,18 @@
+Standalone verification on Linux · 4 December 2026
+Source commit 3725f6cbcd96bbd10b1979c56f6749f5abacf136
+Node 24.22.3 · Chromium 158
+
+$ npm run build
+✓ 35 modules transformed.
+✓ built in 921ms
+
+$ Playwright with installed Chromium
+✓  1 tests/layout.spec.js:4:3 › layout and control sizes at 375 (217ms)
+✓  2 tests/layout.spec.js:4:3 › layout and control sizes at 768 (182ms)
+✓  3 tests/layout.spec.js:4:3 › layout and control sizes at 1440 (185ms)
+✓  4 tests/lifecycle.spec.js:3:1 › honors a manual pause on the same visible reel after tab focus returns (273ms)
+✓  5 tests/lifecycle.spec.js:18:1 › threshold, policy rejection, manual retry and unmount cleanup (247ms)
+✓  6 tests/reels.spec.js:3:1 › starts and stops real media across rapid snap navigation (580ms)
+✓  7 tests/reels.spec.js:27:1 › reduced-motion preference disables ticker motion and autoplay (262ms)
+✓  8 tests/reels.spec.js:37:1 › ticker repeats a complete telemetry line and exposes it once to assistive technology (212ms)
+8 passed (3.2s)
