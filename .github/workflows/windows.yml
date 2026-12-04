@@ -1,0 +1,52 @@
+name: Windows submission checks
+on:
+  push:
+    branches: [ex1.2]
+    paths:
+      - server/**
+      - .github/workflows/windows.yml
+
+permissions:
+  contents: read
+
+jobs:
+  frontend:
+    name: ${{ matrix.branch }} on Edge
+    runs-on: windows-latest
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        branch: [ex0.1, ex0.2, ex1.1]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ matrix.branch }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: npm ci
+      - run: node --test tests/reducer.test.js
+        if: matrix.branch == 'ex0.1'
+      - run: node --test tests/archive.test.js
+        if: matrix.branch == 'ex0.2'
+      - run: npm run build
+      - run: npm test
+
+  backend:
+    name: ex1.2 on MongoDB
+    runs-on: windows-latest
+    timeout-minutes: 12
+    defaults:
+      run:
+        working-directory: server
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: npm ci
+      - run: npm test
