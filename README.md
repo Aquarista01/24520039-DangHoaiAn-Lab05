@@ -1,10 +1,30 @@
-# Lab 05 · Evidence Desk
+# Session desk · Pure reducer
 
 Đặng Hoài An · 24520039 · University of Information Technology, VNU-HCM
-Web Application Development · MSc. Trần Vĩnh Khiêm · GitHub Aquarista01
 
-Pure Reducer Architecture, Short-Video Reels, Real-Time & Agentic Web.
+Web Application Development · MSc. Trần Vĩnh Khiêm · Aquarista01
 
-The common foundation supplies React 19, Vite, CSS tokens, browser test configuration and a synthetic evidence dataset. All #JusticeForHimassTanVuu examples are demonstration data. Four sibling branches implement the reducer (ex0.1), archive (ex0.2), reels (ex1.1) and atomic REST service (ex1.2). Sprint adapters are verified locally.
+Lab 05 · Pure Reducer Architecture, Short-Video Reels, Real-Time & Agentic Web.
 
-Use Node 24 and PowerShell. Run `npm.cmd ci` then `npm.cmd run dev`. Run `npm.cmd run build` to create the production bundle. Browser tests use installed Edge on Windows or Chromium on other platforms (`npx.cmd playwright install chromium`).
+## Exercise 0.1
+
+`src/context` owns transitions and state, dispatch and primitive theme subscriptions. `src/components/ThemeToggle.jsx` reads theme and stable dispatch. The standalone desk exposes page, tab and theme transitions. React 19 synchronizes the root theme after commit.
+
+## Run from PowerShell
+
+Use Node 24 and npm. From a clone in VS Code run these commands in the terminal.
+
+```powershell
+git switch ex0.1
+npm.cmd ci
+node --test tests/reducer.test.js
+npm.cmd test
+npm.cmd run build
+npm.cmd run dev
+```
+
+## Verification and limits
+
+Open the Vite URL. Change page, tab and theme. Edge tests instrument the actual toggle function and a dispatch-only consumer. No environment variables are required.
+
+See [verification results](VERIFICATION_REPORT.md), [audit](AI_FAILURE_AUDIT.md), [milestones](TASK_DECOMPOSITION.md) and [shared contracts](CONTRACTS.md). All records represent demonstration data.
