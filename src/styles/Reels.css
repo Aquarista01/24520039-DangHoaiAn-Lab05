@@ -8,11 +8,17 @@
 .caption { color: #f3f8ec; padding: clamp(.75rem, 3vw, 2.3rem) max(1rem, calc((100% - 64rem) / 2)); background: linear-gradient(transparent, #0a1b17 2.8rem); padding-top: 3rem; }
 .reel-player { color: #c4f38f; font-size: .83rem; letter-spacing: .08em; text-transform: uppercase; margin: 0; font-weight: 700; }
 .caption h2 { font-size: clamp(1.5rem, 4.5vw, 3.1rem); margin: .25rem 0; line-height: 1.05; }
-.telemetry { overflow: hidden; color: #d2e5da; margin: .5rem 0 .8rem; }
-.ticker-track { display: inline-block; animation: drift 7s ease-in-out infinite alternate; }
-@keyframes drift { to { transform: translate3d(1rem, 0, 0); } }
+.telemetry { max-width: 34ch; overflow: hidden; color: #d2e5da; margin: .5rem 0 .8rem; }
+.ticker-track { display: inline-flex; width: max-content; animation: scroll-telemetry 16s linear infinite; }
+.ticker-track > span { padding-right: 2rem; }
+@keyframes scroll-telemetry { to { transform: translate3d(-50%, 0, 0); } }
 .media-tools { display: flex; align-items: center; flex-wrap: wrap; gap: .4rem .65rem; }
 .media-tools span { font-variant-numeric: tabular-nums; }
 .media-tools button { background: #19372f; color: #f3f8ec; }
-@media (prefers-reduced-motion: reduce) { .ticker-track { animation: none; } }
+@media (prefers-reduced-motion: reduce) {
+  .telemetry { max-width: none; }
+  .ticker-track { display: block; width: auto; animation: none; }
+  .ticker-track > span { padding: 0; }
+  .ticker-track [aria-hidden] { display: none; }
+}
 @media (max-height: 440px) { .caption { padding-top: 1.1rem; } .telemetry { margin: .2rem 0; } }

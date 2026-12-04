@@ -1,5 +1,6 @@
 export function TelemetryTicker({ item }) {
+  const line = item.fps + ' FPS source · ' + item.verticalRecoilDeg + '° vertical recoil · ' + item.tournamentStage;
   return <p className="telemetry"><span className="ticker-track">
-    {item.fps} FPS source · {item.verticalRecoilDeg}° vertical recoil · {item.tournamentStage}
+    <span>{line}</span><span aria-hidden="true">{line}</span>
   </span></p>;
 }

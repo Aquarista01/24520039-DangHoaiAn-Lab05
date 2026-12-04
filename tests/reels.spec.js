@@ -33,3 +33,15 @@ test('reduced-motion preference disables ticker motion and autoplay', async ({ p
   await page.getByRole('button', { name: 'Play video' }).first().click();
   await expect.poll(() => page.locator('video').first().evaluate(v => v.currentTime)).toBeGreaterThan(0);
 });
+
+test('ticker repeats a complete telemetry line and exposes it once to assistive technology', async ({ page }) => {
+  await page.goto('/');
+  const track = page.locator('.ticker-track').first();
+  const copies = track.locator('span');
+  await expect(copies).toHaveCount(2);
+  await expect(copies.nth(1)).toHaveAttribute('aria-hidden', 'true');
+  expect(await copies.nth(1).innerText()).toEqual(await copies.nth(0).innerText());
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await expect(copies.nth(1)).toBeHidden();
+  await expect(copies.nth(0)).toBeVisible();
+});
