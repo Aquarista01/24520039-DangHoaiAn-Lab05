@@ -1,0 +1,18 @@
+Standalone verification on Linux · 4 December 2026
+Source commit 1f04694aa5fe3cc74233ded5722fc9b86fe8aa8e
+Node 24.22.3 · MongoDB 7.0.24 (WiredTiger)
+
+$ npm test (server/)
+✔ list and detail return seeded records and actual scalar types (373.150477ms)
+✔ rejects invalid IDs and bodies, distinguishes missing records (41.439285ms)
+✔ 50 concurrent HTTP increments persist and survive reseeding (179.273637ms)
+ℹ Concurrent PATCH: initial=0, successful=50, stored=50
+✔ database failure returns a sanitized error (8.682223ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1133.412544

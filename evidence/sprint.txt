@@ -1,0 +1,10 @@
+Fresh local Sprint 2 checkout · Linux / Chromium 158 · 4 December 2026
+
+browser
+✓  1 tests/sprint2.spec.js:5:1 › Endorse persists once and refresh reconciles an ambiguous network result (835ms)
+✓  2 tests/sprint2.spec.js:65:1 › list failure, empty state and recovery (268ms)
+2 passed (3.4s)
+
+build
+✓ 34 modules transformed.
+✓ built in 1.19s
