@@ -12,6 +12,7 @@ export function useReelPlayback(activeVideo) {
     const frame = card.current;
     const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
     let visible = false;
+    let manuallyPaused = false;
     let generation = 0;
     let disposed = false;
     function pause() {
@@ -33,19 +34,24 @@ export function useReelPlayback(activeVideo) {
       });
     }
     function sync() {
-      if (!visible || document.hidden || motion.matches) pause();
+      if (!visible || document.hidden || motion.matches || manuallyPaused) pause();
       else play();
     }
     const observer = new IntersectionObserver(entries => {
       if (disposed) return;
       const last = entries[entries.length - 1];
       visible = last.isIntersecting && last.intersectionRatio >= 0.75;
+      if (!visible) manuallyPaused = false;
       sync();
     }, { threshold: 0.75 });
     observer.observe(frame);
     document.addEventListener('visibilitychange', sync);
     motion.addEventListener('change', sync);
-    toggle.current = () => media.paused ? play() : pause();
+    toggle.current = () => {
+      manuallyPaused = !media.paused;
+      if (manuallyPaused) pause();
+      else play();
+    };
     return () => {
       disposed = true;
       observer.disconnect();
