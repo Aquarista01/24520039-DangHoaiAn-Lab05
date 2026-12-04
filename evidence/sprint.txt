@@ -1,0 +1,29 @@
+Fresh local Sprint 1 checkout · Linux / Chromium 158 · 4 December 2026
+
+unit
+✔ boundaries, invalid and out-of-range pages (1.366701ms)
+✔ intersect filters and handle empty or short datasets (0.438491ms)
+✔ defaults and all navigation transitions (0.899696ms)
+✔ replaying an endorsement preserves frozen inputs and unrelated identities (0.750731ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 105.073777
+
+browser
+✓  1 tests/archive.spec.js:3:1 › controlled paging, filter reset and empty state (538ms)
+✓  2 tests/archive.spec.js:24:1 › columns respond to container width at fixed viewport (202ms)
+✓  3 tests/layout.spec.js:4:3 › layout and control sizes at 375 (155ms)
+✓  4 tests/layout.spec.js:4:3 › layout and control sizes at 768 (175ms)
+✓  5 tests/layout.spec.js:4:3 › layout and control sizes at 1440 (137ms)
+✓  6 tests/sprint1.spec.js:3:1 › real archive paging and filters isolate the theme control (236ms)
+✓  7 tests/state.spec.js:3:1 › pagination isolates theme and dispatch commits while theme propagates (223ms)
+7 passed (2.8s)
+
+build
+✓ 41 modules transformed.
+✓ built in 1.16s
