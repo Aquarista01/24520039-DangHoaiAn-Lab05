@@ -1,0 +1,145 @@
+.landing {
+  min-height: 100dvh;
+  display: grid;
+  place-items: center;
+  padding: 1rem;
+  background: radial-gradient(ellipse at top, #163232, transparent 65%);
+}
+.landing section {
+  max-width: 480px;
+  padding: clamp(1.2rem, 5vw, 2.3rem);
+  border: 1px solid var(--line);
+  background: var(--card);
+  border-radius: 22px;
+}
+.preview {
+  border-left: 2px solid var(--accent);
+  padding-left: 1rem;
+}
+.workspace {
+  height: 100dvh;
+  container: chatWorkspace / inline-size;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  max-width: 1420px;
+  margin: auto;
+  overflow-wrap: anywhere;
+}
+header,
+.room,
+form,
+nav {
+  padding: clamp(0.8rem, 2vw, 1.4rem);
+  background: var(--card);
+}
+header,
+.room {
+  border-bottom: 1px solid var(--line);
+}
+.body {
+  display: grid;
+  grid-template-columns: clamp(210px, 24vw, 320px) minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+  position: relative;
+}
+nav {
+  display: grid;
+  align-content: start;
+  gap: 1rem;
+  border-right: 1px solid var(--line);
+}
+nav button {
+  text-align: left;
+  background: var(--bg);
+}
+.toggle {
+  display: none;
+}
+.conversation {
+  min-width: 0;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+}
+.room h1 {
+  font-size: clamp(1.2rem, 3vw, 1.65rem);
+}
+.room [aria-live] {
+  color: var(--dim);
+  font-size: 0.83rem;
+}
+ol {
+  margin: 0;
+  overflow: auto;
+  list-style: none;
+  padding: 1rem 1.4rem;
+  outline-offset: -4px !important;
+}
+li {
+  width: fit-content;
+  max-width: min(85%, 640px);
+  margin-bottom: 1rem;
+}
+.meta {
+  font-size: 0.8rem;
+  color: var(--dim);
+  margin-bottom: 0.25rem;
+}
+li p {
+  background: #233144;
+  padding: 0.7rem 1rem;
+  border-radius: 4px 16px 16px;
+  white-space: pre-wrap;
+}
+.mine {
+  margin-left: auto;
+}
+.mine .meta {
+  text-align: right;
+}
+.mine p {
+  background: #10483e;
+  color: #f1fff8;
+  border-radius: 16px 4px 16px 16px;
+}
+form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  gap: 0.8rem;
+  border-top: 1px solid var(--line);
+}
+form p {
+  grid-column: 1/-1;
+}
+textarea {
+  resize: none;
+  color: var(--ink);
+  background: var(--bg);
+  width: 100%;
+}
+@container chatWorkspace (max-width:600px) {
+  .toggle {
+    display: block;
+  }
+  .body {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  nav {
+    display: none;
+  }
+  nav.open {
+    display: grid;
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: min(90%, 320px);
+    z-index: 1;
+    box-shadow: 8px 0 28px #06090f99;
+    overflow: auto;
+  }
+  header .brand {
+    display: none;
+  }
+  header small {
+    max-width: 130px;
+  }
+}
