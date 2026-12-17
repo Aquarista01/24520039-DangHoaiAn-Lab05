@@ -1,9 +1,5 @@
-# Shared contracts
+# Homework 1 · contracts
 
-Each reel has a stable 24-character hexadecimal _id, title, player, tag, tournamentStage, description, videoUrl, fps, verticalRecoilDeg and numeric endorsements. The fixture represents fictional measurements.
+AppProvider owns rows, fetch and vote status, theme, stage, player, page and active ID. EvidenceGrid consumes a derived page of up to three rows. ReelsFeed receives visible rows and shares one active media ref. ReelCard isolates video from petition updates. Pause under 75% visibility, on tab hide or disposal. HUD reads fps, verticalRecoilDeg, syncOffsetMs and zone. Use the sample lower bound: finite positive fps below 55 DESYNC, below 59.4 MARGINAL, otherwise NOMINAL including 60.6. Above 60.6 flag above target separately. Missing, non-finite or non-positive rates are UNKNOWN. Zone delta subtracts a fictional SEA 14 or EU 13 degree baseline. No integrity inference.
 
-App state starts at theme dark, activeTab reels, filterTag and playerFilter empty, currentPage 1, pageSize 6 and evidenceList an array. Actions carry {type, payload}. UPDATE_ENDORSEMENT accepts {_id, endorsements}. Filter and size transitions reset the page. The archive accepts {state, dispatch}; it clamps the displayed page against current inputs.
-
-ReelsFeed accepts {items, onEndorse}. onEndorse(id) resolves to the updated document. PATCH /api/v2/reels/:id/endorse accepts an empty body, increments once and returns that document. GET collection returns an array. GET by ID returns one document. API errors use {error: string}. Increment is non-idempotent.
-
-Sprint 1 connects provider and archive. Sprint 2 connects feed and REST service through a local adapter. Neither adapter belongs on main.
+GET /api/v2/reels → public array of demo records with ObjectId, title, videoUrl, player, tag, tournamentStage, zone, metrics and endorsements. PATCH /api/v2/reels/:id/endorse and POST /api/v2/reels/:id/signatures accept no payload and one pre-issued high entropy bearer credential. Verify against a server allowlist and keep only the hash in signatures. Transactionally insert unique (reelId, voterHash) and increment. Return 200 document, 400 bad request, 401 invalid credential, 404 absent, 409 duplicate or 500 rollback. One vote per issued credential per reel. No raw IP or client UID. No claim about unique humans or guaranteed network delivery.

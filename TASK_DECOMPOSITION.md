@@ -1,8 +1,10 @@
-# Foundation milestones
+# Homework 1 · functional slices
 
-| ID | Scope and files | Contract and acceptance | Verification | Status |
-|---|---|---|---|---|
-| F1 | Foundation · root guides and contracts | Define stable data, actions and branch boundaries before feature code | Inspect common tree and repository refs | Defined · 8b5f7ba |
-| F2 | Foundation · src, package files, browser configuration | Independent build and reusable demonstration records | npm ci and npm run build | Scaffold · 81c39b7 |
-| S1 | Local · provider and archive adapter | Filter, page and theme isolation work together | Browser integration | Planned |
-| S2 | Local · REST feed adapter | API truth, pending/error states and playback isolation | Browser and real database | Planned |
+See CONTRACTS.md for the component and protocol details. References follow verification.
+
+| Task | Objective | Files | Input → output | Acceptance and tests | Status | Commit |
+|---|---|---|---|---|---|---|
+| H1-01 | Bounded archive and telemetry | src/domain.js, src/AppProvider.jsx, tests/domain.test.js | actions + rows → immutable state, page and badge | check filters, reference sharing, 54.9 through 60.6, missing metadata | Planned | Pending |
+| H1-02 | Store signatures and counters | server/, tests/api.test.js, .env.example | bearer + reel ID → committed document or error | replica index, 50 distinct, 20 same, aliases, forced rollback, schema | Planned | Pending |
+| H1-03 | Coordinate playback and HUD | src/components/, src/hooks/, public/media/, tests/play* | visibility + row → one active video, static or moving HUD | 75%, rejection, visibility loss, scroll, disposal, reduced motion | Planned | Pending |
+| H1-04 | Connect archive and petition | src/App.jsx, src/styles/, src/api.js, tests/*.spec.js | fetch → filters, selected reel, signer action | Edge layouts, errors, retry, media and vote isolation | Planned | Pending |
