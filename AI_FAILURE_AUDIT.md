@@ -90,8 +90,8 @@ Review covered reactive socket loops, Firebase v8, legacy Mongoose callbacks, de
 - Cause — Mongoose 8 declares a driver range below the full fixes.
 - Diagnostic and verification — npm.cmd audit --omit=dev and npm.cmd test
 - Expected — Resolve runtime audit findings within Mongoose 8
-- Actual result — 14 reduced to two critical entries. No claim of a patched driver. Public release remains blocked.
-- Resolution — 40c2be2 · Open
+- Actual result — This intermediate change reduced 14 entries to two critical findings. The release remained blocked until H3-A7.
+- Resolution — 40c2be2 · Superseded by H3-A7 in 6f84c66
 
 ~~~diff
 - firebase ^12, firebase-admin ^13, default MongoDB driver

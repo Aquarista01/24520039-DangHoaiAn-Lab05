@@ -1,10 +1,18 @@
 # Deploy HW3 with Atlas Free, Firebase Spark and Pusher Sandbox
 
-**NOT DEPLOYED** — The free Atlas cluster is provisioned in Singapore. The app still needs the database user, a restricted access list, Firebase Google sign-in, Pusher credentials and a verified public host. Use Render Free or the [Railway fallback](#railway-free-fallback). One Node service serves the production React build, API and MongoDB insert watcher. Use a dedicated lab database. Any authenticated Google user who signs in can read and post to either room. Use sample messages only.
+**LIVE** — [Open HW3](https://lab05-chat-24520039-v6gc.onrender.com/) · [API readiness](https://lab05-chat-24520039-v6gc.onrender.com/api/health) · [Verification](VERIFICATION_REPORT.md#public-render-verification). Render deployed commit `611b52f` from `hw3-realtime-chat` on 2026-12-17 UTC. The Free web service and Free Atlas cluster run in Singapore. Firebase Google sign-in is enabled. Pusher accepted a signed read-only API request. The live checks did not sign in or send messages.
+
+One Node service serves the production React build, API and MongoDB insert watcher. Use a dedicated lab database. Any authenticated Google user who signs in can read and post to either room. Use sample messages only.
 
 [Render Free](https://render.com/docs/free) can sleep after 15 minutes without inbound traffic. Browser WebSockets go to Pusher, so a connected browser does not keep this server running. The watcher pauses during sleep. A cold start can take about a minute. MongoDB persists messages and the client reloads recent history on subscription. Use this deployment for demonstrations. It does not provide an always-on production SLA.
 
 Stay within free quotas. Use a dedicated Render Hobby workspace without a payment method and no paid add-ons. Choose only a Free instance. Stop if a provider requires billing, a paid resource or an upgrade. Do not paste credentials in tickets, commits or chat.
+
+## Existing service
+
+For a demo, use the public link above. To update the deployment, use the existing service in Render and verify the intended branch and commit before choosing Manual Deploy. Auto-deploy and Blueprint Auto Sync are off. Avoid creating a second watcher. Keep the two Atlas IP entries current if Render changes its outbound ranges.
+
+The following setup steps apply to a fresh installation or credential rotation. The [Railway fallback](#railway-free-fallback) is unused.
 
 ## 1. Collect the nine dashboard inputs
 

@@ -32,12 +32,14 @@ GET /api/health returns readiness. Other paths require Authorization Bearer. GET
 
 ## Free hosted demo
 
+[Open the live chat](https://lab05-chat-24520039-v6gc.onrender.com/) · [Check API readiness](https://lab05-chat-24520039-v6gc.onrender.com/api/health). Allow time for Render Free to wake up. Google sign-in is enabled. Both rooms are shared by authenticated users.
+
 Review [the nine inputs and rollout steps](DEPLOYMENT.md) before opening [the HW3 Render Blueprint](https://render.com/deploy?repo=https://github.com/Aquarista01/24520039-DangHoaiAn-Lab05/tree/hw3-realtime-chat). Use one Free service. See the [Railway fallback](DEPLOYMENT.md#railway-free-fallback) if Render access is unavailable. The live test command is read-only unless you explicitly opt into two sample messages.
 
 ## Other hosting configurations
 
 Follow [DEPLOYMENT.md](DEPLOYMENT.md) for every variable in .env.example, provider setup, Atlas, TLS and hosting. Copy .env.example to .env, supply your own credentials, run `npm.cmd run build` then `npm.cmd start`. For development with the real API on 3000, use NODE_ENV=development, FRONTEND_ORIGIN=http://localhost:5173 and a blank VITE_API_BASE_URL. Run `npm.cmd run dev` separately with that origin authorized in Firebase.
 
-The checkpoint is in memory. During downtime or oplog expiry a fresh watch can miss events. Retry may redeliver an event. Rejoin or refresh recovers the latest 100 persisted messages. Use one server instance. There is no public deployment or live provider verification.
+The checkpoint is in memory. During downtime or oplog expiry a fresh watch can miss events. Retry may redeliver an event. Rejoin or refresh recovers the latest 100 persisted messages. Use one server instance. The public landing page and anonymous API protections passed live checks. Signed-in messaging was tested locally with the emulator and relay.
 
 [Contracts](CONTRACTS.md) · [Tasks](TASK_DECOMPOSITION.md) · [Verification](VERIFICATION_REPORT.md) · [Audit](AI_FAILURE_AUDIT.md) · [Rules](project-rules.md)

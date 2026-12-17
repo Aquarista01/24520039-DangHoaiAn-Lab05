@@ -20,12 +20,13 @@ Windows · Node 24.21.0 · npm 11.19.0 · Edge via Playwright. Commands run from
 | Production dependencies | npm.cmd audit --omit=dev | 0 findings | 0 across all severities | PASS |
 | Full dependency tree | npm.cmd audit | 0 critical | 3 critical before, 0 critical after. Firebase CLI 16 brings tar 8.1.9. No high findings remain. Seven moderate findings remain in dev dependencies. | PASS |
 | Isolated production install | npm.cmd ci --omit=dev and node server/start.js with a disposable replica | static and API responses | GET / and GET /api/health returned 200. Unauthenticated GET /api/rooms returned 401 | PASS |
-| Hosted providers | Live Google OAuth, production token signatures, Pusher WS and Atlas | verified service access | Atlas provisioned, application credentials pending | NOT VERIFIED |
-| Deployment | docker version and host configuration review | working image and public TLS endpoint | Docker engine offline, no live service verified | NOT VERIFIED |
+| Hosted providers | Firebase configuration, Pusher signed GET, Atlas readiness | enabled provider, matching domain, reachable APIs | Google enabled, host authorized, Pusher and readiness HTTP 200 | PASS |
+| Deployment | Render Node runtime, Edge, HTTPS requests | public endpoint on Free | [Live service](https://lab05-chat-24520039-v6gc.onrender.com/), commit 611b52f | PASS |
+| Authenticated live chat | Google sign-in, private channels and two-room delivery | two-account exercise | read-only scope, no live sign-in or messages | NOT RUN |
 | Burst | chat.spec.js · 50 concurrent HTTP writes through local stream to DOM | 50 within 2 s | 537 ms, all 50 present | PASS |
 | Accessibility | Lighthouse 13.9.0 · Edge local emulator navigation | 95 or higher | 100 | PASS |
 
-14 Node tests and 5 Playwright cases passed. Browser timing is one local sample. The local socket fixture emulates the Pusher service protocol, not its production availability or latency. No Google account or hosted provider was contacted for login. The emulator build is separate from dist. Docker packaging was reviewed statically. Production is NOT DEPLOYED.
+14 Node tests and 5 Playwright cases passed. Browser timing is one local sample. The local socket fixture emulates the Pusher service protocol, not its production availability or latency. The local browser tests used the Firebase Auth emulator. The emulator build is separate from dist. Docker packaging was reviewed statically. The live deployment uses the native Node runtime on Render.
 
 The driver refresh repeated the complete Node and Playwright suites and production build. Lighthouse results above are from the earlier UI verification. The production smoke test used local infrastructure and disposable settings.
 
@@ -35,11 +36,26 @@ The driver refresh repeated the complete Node and Playwright suites and producti
 - PASS — Parsed render.yaml locally. A build with sentinel settings included the expected public fields and excluded the sample database password, server secret, emulator and unrelated VITE_ marker.
 - PASS — Local production-only server with a simulated RENDER_EXTERNAL_URL and disposable replica returned the expected CORS origin, HTTP 200 for / and /api/health, and 401 for unauthenticated /api/rooms.
 - PASS — The two-session live-check routine ran against the Auth Emulator and local relay, including delivery, channel switching, persistence and logout. Production npm audit returned zero findings.
-- NOT VERIFIED — No Render service or live credentials were available. The public URL, Google OAuth, hosted Atlas and Pusher end-to-end checks remain pending. No live sample messages were sent.
+- See the public verification below for subsequent hosted results.
 
 ## Hosting readiness
 
-- PASS — Atlas reported one Free cluster in AWS Singapore in the dedicated HW3 project. The initial check found zero database users and zero IP entries. No application traffic or messages were sent to Atlas.
+- PASS — Atlas reported one Free cluster in AWS Singapore in the dedicated HW3 project. The initial check found zero database users and zero IP entries. The deployment later added one cluster-scoped database user with readWrite on lab05 and the two Render outbound ranges.
 - PASS — railway.json validated against the [Railway schema](https://railway.com/railway.schema.json) with Ajv 2020. Local tests checked the Dockerfile entry point, public build inputs, health route, retry limit and exact Render and Railway host suffixes.
 - PASS — npm test, npm run build, npm run test:browser and npm audit --omit=dev. Local delivery used one socket after 21 sends. All 50 burst messages arrived in 537 ms.
-- BLOCKED — No end-to-end verification with the hosted providers. No Railway resources were created. A schema check does not build or run the image.
+- No Railway resources were created. The Docker image was not run.
+
+## Public Render verification
+
+Render reported **live** at 2026-12-17 16:31:38 UTC for [commit 611b52f](https://github.com/Aquarista01/24520039-DangHoaiAn-Lab05/commit/611b52f9f307fc5a9f2da5569db4c9e273d80872). The first build succeeded but MongoDB was unreachable before the Atlas IP entries were added. The second deployment used the same commit.
+
+| Check | Observed |
+|---|---|
+| `npm.cmd run test:live -- https://lab05-chat-24520039-v6gc.onrender.com` | Passed in Edge without the write flag. Google button enabled. |
+| [Landing page](https://lab05-chat-24520039-v6gc.onrender.com/) | HTTP 200. At 390 × 844 and 1440 × 900 the page had no horizontal overflow or uncaught page errors. |
+| [Readiness](https://lab05-chat-24520039-v6gc.onrender.com/api/health) | HTTP 200 with ok true, same-origin CORS and no-store. This endpoint requires the MongoDB connection and insert watcher to be ready. |
+| Anonymous GET requests | HTTP 401 for /api/rooms and both rooms' message histories. |
+| Public build | The deployed script matched the six expected public Firebase and Pusher values. The checked MongoDB URI, Pusher secret and auth emulator marker were absent. |
+| Provider checks | Firebase reported the project active and Google enabled. The Render domain was added with existing domains preserved. A signed Pusher Channels listing returned HTTP 200. |
+
+No production message was written by the checks. Live Google login, authenticated requests, WebSocket delivery, persistence across two sessions and logout remain unverified. Local browser tests cover those flows with test providers.
