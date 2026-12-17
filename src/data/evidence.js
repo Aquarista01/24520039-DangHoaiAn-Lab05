@@ -1,16 +1,63 @@
-const sessions = ['Tracking pass', 'Burst recovery', 'Sight alignment', 'Strafe capture', 'Target switch'];
-const players = ['Kite', 'Ember', 'Mica'];
-const tags = ['Tracking', 'Recovery', 'Calibration'];
-
-export const evidence = Array.from({ length: 15 }, (_, index) => ({
-  _id: (index + 1).toString(16).padStart(24, '0'),
-  title: sessions[index % sessions.length] + ' / ' + String(index + 1).padStart(2, '0'),
-  player: players[index % players.length],
-  tag: tags[Math.floor(index / 2) % tags.length],
-  tournamentStage: index < 9 ? 'Practice' : 'Simulation final',
-  description: 'Synthetic training capture for the demonstration archive.',
-  videoUrl: '/media/training.webm',
-  fps: 60,
-  verticalRecoilDeg: (index % 7 + 1) / 2,
-  endorsements: index
-}));
+// Classroom fixtures. Times are constructed UTC examples, never official logs.
+export const evidence = [
+  {
+    reelId: 'h01',
+    player: 'Himass',
+    fps: 60,
+    verticalRecoilDeg: 14.2,
+    syncOffsetMs: 0,
+    evidenceAt: '2026-09-23T12:00:01.500Z',
+  },
+  {
+    reelId: 't01',
+    player: 'TanVuu',
+    fps: 59.3,
+    verticalRecoilDeg: 13,
+    syncOffsetMs: 3,
+    evidenceAt: null,
+  },
+  {
+    reelId: 't02',
+    player: 'TanVuu',
+    fps: 54.9,
+    verticalRecoilDeg: 15,
+    syncOffsetMs: -6,
+    evidenceAt: '2026-09-23T11:59:50.000Z',
+  },
+];
+export const scenarioAt = '2026-09-23T12:00:00.000Z';
+export const metrics = ({ fps, verticalRecoilDeg, syncOffsetMs }) => ({
+  fps,
+  verticalRecoilDeg,
+  syncOffsetMs,
+});
+export function record(row, part) {
+  const { reelId, player, evidenceAt, fps } = row;
+  const base = { reelId, player, source: 'Demonstration data' };
+  if (part === 'telemetry')
+    return {
+      ...base,
+      ...metrics(row),
+      stability: fps >= 59.4 ? 'Nominal' : fps >= 55 ? 'Marginal' : 'Desync',
+    };
+  const deltaMs = evidenceAt
+    ? Date.parse(evidenceAt) - Date.parse(scenarioAt)
+    : null;
+  return {
+    ...base,
+    scenarioAt,
+    evidenceAt,
+    deltaMs,
+    comparison:
+      deltaMs === null
+        ? 'Unavailable'
+        : deltaMs === 0
+          ? 'Simultaneous'
+          : deltaMs > 0
+            ? 'After'
+            : 'Before',
+    warning: evidenceAt
+      ? 'No official ban log.'
+      : 'Missing evidence time and official ban log.',
+  };
+}
