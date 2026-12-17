@@ -34,6 +34,24 @@ Invoke-RestMethod "$env:FRONTEND_ORIGIN/api/health"
 
 Confirm unauthorized requests return 401. Sign in using two independent Google accounts, send disposable sample messages in approved test rooms, verify private subscription authorization, one active WS per tab, scoped delivery, persisted history and sign-out. Check provider dashboards. Stop a failed release and restore the previous build without deleting messages. The local emulator command is exclusively for development.
 
-### Driver constraint
+### MongoDB compatibility
 
-Use a standard mongodb:// URI listing replica hosts, replicaSet and TLS settings explicitly. For Atlas choose the standard connection format. Use SCRAM credentials. This lab pins Mongoose 8 and overrides the bundled Node driver to 6.22.0 for the [timeout fix](https://github.com/advisories/GHSA-77w5-j825-v4qm). This override exceeds Mongoose's default patch range. Direct connection tests exercise the override. The server refuses SRV URIs and explicit non-SCRAM mechanisms to avoid the [SRV](https://github.com/advisories/GHSA-qmhq-mh7j-xr7c) and [OIDC](https://github.com/advisories/GHSA-c5cf-gf4q-92vj) paths. These configuration limits do not patch the dependencies. Before a public release, migrate to a supported combination with all driver fixes or obtain a backport, then repeat the tests and npm audit.
+Use npm with the committed lockfile. The lab requires Mongoose 8. The manifest pins Mongoose 8.24.15 and scopes overrides to its MongoDB driver (7.10.1) and BSON (7.4.0). This includes the [SRV fix](https://github.com/advisories/GHSA-qmhq-mh7j-xr7c) and [OIDC fix](https://github.com/advisories/GHSA-c5cf-gf4q-92vj). The test replica uses mongodb-memory-server-core 12.0.0.
+
+This combination exceeds the driver's and BSON library's version ranges declared by Mongoose 8.24.15. The regression suite covers this app's database operations. Upstream compatibility across all Mongoose APIs remains unverified. Recheck the dependency tree, tests and staging environment whenever a pin changes. See the [driver 7 migration guide](https://www.mongodb.com/docs/drivers/node/current/upgrade/).
+
+Keep the existing explicit-host policy. Use a standard `mongodb://` URI with replica hosts, database, replicaSet and TLS options. Use SCRAM credentials. The URI validator still rejects SRV and OIDC.
+
+## Production readiness review · 2026-12-17
+
+The release check used a clean production dependency install, built assets, a disposable MongoDB replica and placeholder provider configuration. The Node entry served the UI and health endpoint, and denied unauthenticated room access. Health only checks database and stream readiness. A successful build with empty frontend variables still leaves sign-in unavailable.
+
+| Area | Evidence from the workspace | Remaining check |
+|---|---|---|
+| Hosting | No configured public origin or deployment target was available. | Assign one persistent process, configure TLS, origin, production environment and health probe. |
+| Database | Replica tests ran locally. No deployment URI was supplied. | Provide an Atlas or replica connection with explicit hosts, configure network access and verify Change Streams in staging. |
+| Firebase | Auth Emulator, modular client and Admin SDK were tested locally. No live project settings or credentials were available. | Configure the web app, authorized domain, Google sign-in and service identity. Verify real tokens on the deployed host. |
+| Channels | The local relay accepted signed private subscriptions. Hosted credentials were absent. | Supply the app ID, cluster, key and server secret. Verify delivery, isolation and reconnect with real accounts. |
+| Build and release | Local Node deployment path tested. Docker CLI found, engine unavailable. | Supply public Vite variables at build time. For the optional container route, build and run the image on a working engine. |
+
+Keep only public web configuration in Vite variables. Never deploy the emulator bundle. After configuration, run the two-account checks above and record the public URL and results before marking this release live.

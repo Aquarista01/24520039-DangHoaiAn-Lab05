@@ -16,10 +16,15 @@ Windows · Node 24.21.0 · npm 11.19.0 · Edge via Playwright. Commands run from
 | Recovery | Local socket termination, controlled HTTP 503 | restore 1 missed message, keep failed draft | One backfilled row and unchanged editable text | PASS |
 | Responsive UI | Playwright at 375/600/768/1440 | no overflow, 44 px, Escape returns focus, aria-expanded | passed, no unexpected console errors in two-session flow | PASS |
 | Health | request GET /api/health · local emulator | 200 | 200 | PASS |
-| SDK runtime dependency audit | npm.cmd audit --omit=dev | zero findings | 14 reduced to 2 critical entries for mongodb and mongoose. See DEPLOYMENT.md | FAIL |
+| Driver compatibility | npm.cmd ci, npm.cmd ls mongoose mongodb bson and tests/driver.test.js | Mongoose 8, patched driver and compatible values | 8.24.15, 7.10.1 and 7.4.0. ObjectId and Decimal128 round trips passed | PASS |
+| Production dependencies | npm.cmd audit --omit=dev | 0 findings | 0 across all severities | PASS |
+| Full dependency tree | npm.cmd audit | 0 critical | 3 critical before, 0 critical after. Firebase CLI 16 brings tar 8.1.9. No high findings remain. Seven moderate findings remain in dev dependencies. | PASS |
+| Isolated production install | npm.cmd ci --omit=dev and node server/start.js with a disposable replica | static and API responses | GET / and GET /api/health returned 200. Unauthenticated GET /api/rooms returned 401 | PASS |
 | Hosted providers | Live Google OAuth, production token signatures, Pusher WS and Atlas | verified service access | No provider credentials | NOT VERIFIED |
 | Deployment | docker version and host configuration review | working image and public TLS endpoint | Docker engine offline, no authorized production host or service configuration | NOT VERIFIED |
-| Burst | chat.spec.js · 50 concurrent HTTP writes through local stream to DOM | 50 within 2 s | 662 ms, all 50 present | PASS |
+| Burst | chat.spec.js · 50 concurrent HTTP writes through local stream to DOM | 50 within 2 s | 514 ms, all 50 present | PASS |
 | Accessibility | Lighthouse 13.9.0 · Edge local emulator navigation | 95 or higher | 100 | PASS |
 
-7 Node tests and 4 Playwright cases passed. Browser timing is one local sample. The local socket fixture emulates the Pusher service protocol, not its production availability or latency. No Google account or hosted provider was contacted for login. The emulator build is separate from dist. Docker packaging was reviewed statically. Production is NOT DEPLOYED.
+9 Node tests and 4 Playwright cases passed. Browser timing is one local sample. The local socket fixture emulates the Pusher service protocol, not its production availability or latency. No Google account or hosted provider was contacted for login. The emulator build is separate from dist. Docker packaging was reviewed statically. Production is NOT DEPLOYED.
+
+The driver refresh repeated the complete Node and Playwright suites and production build. Lighthouse results above are from the earlier UI verification. The production smoke test used local infrastructure and disposable settings.
