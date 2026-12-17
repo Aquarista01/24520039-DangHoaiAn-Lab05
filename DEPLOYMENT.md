@@ -33,3 +33,7 @@ Invoke-RestMethod "$env:FRONTEND_ORIGIN/api/health"
 ~~~
 
 Confirm unauthorized requests return 401. Sign in using two independent Google accounts, send disposable sample messages in approved test rooms, verify private subscription authorization, one active WS per tab, scoped delivery, persisted history and sign-out. Check provider dashboards. Stop a failed release and restore the previous build without deleting messages. The local emulator command is exclusively for development.
+
+### Driver constraint
+
+Use a standard mongodb:// URI listing replica hosts, replicaSet and TLS settings explicitly. For Atlas choose the standard connection format. Use SCRAM credentials. This lab pins Mongoose 8 and overrides the bundled Node driver to 6.22.0 for the [timeout fix](https://github.com/advisories/GHSA-77w5-j825-v4qm). This override exceeds Mongoose's default patch range. Direct connection tests exercise the override. The server refuses SRV URIs and explicit non-SCRAM mechanisms to avoid the [SRV](https://github.com/advisories/GHSA-qmhq-mh7j-xr7c) and [OIDC](https://github.com/advisories/GHSA-c5cf-gf4q-92vj) paths. These configuration limits do not patch the dependencies. Before a public release, migrate to a supported combination with all driver fixes or obtain a backport, then repeat the tests and npm audit.
