@@ -22,9 +22,17 @@ Windows · Node 24.21.0 · npm 11.19.0 · Edge via Playwright. Commands run from
 | Isolated production install | npm.cmd ci --omit=dev and node server/start.js with a disposable replica | static and API responses | GET / and GET /api/health returned 200. Unauthenticated GET /api/rooms returned 401 | PASS |
 | Hosted providers | Live Google OAuth, production token signatures, Pusher WS and Atlas | verified service access | No provider credentials | NOT VERIFIED |
 | Deployment | docker version and host configuration review | working image and public TLS endpoint | Docker engine offline, no authorized production host or service configuration | NOT VERIFIED |
-| Burst | chat.spec.js · 50 concurrent HTTP writes through local stream to DOM | 50 within 2 s | 514 ms, all 50 present | PASS |
+| Burst | chat.spec.js · 50 concurrent HTTP writes through local stream to DOM | 50 within 2 s | 422 ms, all 50 present | PASS |
 | Accessibility | Lighthouse 13.9.0 · Edge local emulator navigation | 95 or higher | 100 | PASS |
 
-9 Node tests and 4 Playwright cases passed. Browser timing is one local sample. The local socket fixture emulates the Pusher service protocol, not its production availability or latency. No Google account or hosted provider was contacted for login. The emulator build is separate from dist. Docker packaging was reviewed statically. Production is NOT DEPLOYED.
+12 Node tests and 5 Playwright cases passed. Browser timing is one local sample. The local socket fixture emulates the Pusher service protocol, not its production availability or latency. No Google account or hosted provider was contacted for login. The emulator build is separate from dist. Docker packaging was reviewed statically. Production is NOT DEPLOYED.
 
 The driver refresh repeated the complete Node and Playwright suites and production build. Lighthouse results above are from the earlier UI verification. The production smoke test used local infrastructure and disposable settings.
+
+## Render release preparation
+
+- PASS — tests/render.test.js and tests/release.test.js validated the restricted Atlas SRV format, nine inputs, public settings and HTTPS host restrictions. These tests do not contact Atlas.
+- PASS — Parsed render.yaml locally. A build with sentinel settings included the expected public fields and excluded the sample database password, server secret, emulator and unrelated VITE_ marker.
+- PASS — Local production-only server with a simulated RENDER_EXTERNAL_URL and disposable replica returned the expected CORS origin, HTTP 200 for / and /api/health, and 401 for unauthenticated /api/rooms.
+- PASS — The two-session live-check routine ran against the Auth Emulator and local relay, including delivery, channel switching, persistence and logout. Production npm audit returned zero findings.
+- NOT VERIFIED — No Render service or live credentials were available. The public URL, Google OAuth, hosted Atlas and Pusher end-to-end checks remain pending. No live sample messages were sent.

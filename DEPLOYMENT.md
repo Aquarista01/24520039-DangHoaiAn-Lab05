@@ -1,57 +1,63 @@
-# Deploy one persistent chat service
+# Deploy HW3 with Render Free, Atlas Free, Firebase Spark and Pusher Sandbox
 
-**NOT DEPLOYED**. No authorized cloud host, Atlas URI, Firebase project credentials or Pusher Channels application were available. There is no public URL. A single always-on Node 24 process hosts the static Vite bundle, API and one MongoDB Change Stream. Do not enable autoscaling, multiple worker processes or short-lived serverless execution without coordinating publishers.
+**Status: prepared for a public lab demo. No live deployment verified yet.** One Node service serves the production React build, API and MongoDB insert watcher. Use a dedicated lab database. Any authenticated Google user who signs in can read and post to either room. Use sample messages only.
 
-## Provision
+[Render Free](https://render.com/docs/free) can sleep after 15 minutes without inbound traffic. Browser WebSockets go to Pusher, so a connected browser does not keep this server running. The watcher pauses during sleep. A cold start can take about a minute. MongoDB persists messages and the client reloads recent history on subscription. Use this deployment for demonstrations. It does not provide an always-on production SLA.
 
-1. Choose an existing persistent Node host with managed HTTPS, WebSocket-capable client networks and outbound TLS. Assign the final HTTPS origin. Route / and /api to the same service. Set PORT from the platform and FRONTEND_ORIGIN to the exact origin without a trailing slash. Set NODE_ENV=production. No wildcard CORS.
-2. Use a dedicated MongoDB Atlas database or replica set. Grant only the app database read/write, index creation and change stream access. Allowlist host egress. Store the connection including database in MONGODB_URI. The service checks topology, initializes its index and watches inserts. Both rooms are code-defined. No seed is needed.
-3. Register a Firebase web app. Enable Google in Authentication, configure the OAuth consent screen and add the deployed host to authorized domains. Set FIREBASE_PROJECT_ID. Use Application Default Credentials through the host identity or mount a read-only service account file outside the app and set GOOGLE_APPLICATION_CREDENTIALS to its absolute path. Never set FIREBASE_AUTH_EMULATOR_HOST. [Firebase token verification](https://firebase.google.com/docs/auth/admin/verify-id-tokens) and [emulator limitations](https://firebase.google.com/docs/emulator-suite/connect_auth).
-4. Create or use a Pusher Channels app. Require TLS and leave client events disabled. Set PUSHER_APP_ID, PUSHER_KEY, PUSHER_SECRET and PUSHER_CLUSTER at runtime. Subscription requires POST /api/pusher/auth with a verified Google user. [Channel authorization](https://pusher.com/docs/channels/server_api/authorizing-users/). All signed-in members can choose either room.
-5. For the frontend build provide VITE_FIREBASE_API_KEY, VITE_FIREBASE_PROJECT_ID, VITE_FIREBASE_AUTH_DOMAIN and VITE_FIREBASE_APP_ID from the web registration. Match VITE_PUSHER_KEY and VITE_PUSHER_CLUSTER to the server app. VITE_API_BASE_URL is blank for same origin, otherwise the API HTTPS origin without /api or trailing slash. Only public configuration may use VITE_. Rebuild after changing it.
+Stay within free quotas. Use a dedicated Render Hobby workspace without a payment method and no paid add-ons. Choose only a Free instance. Stop if a provider requires billing, a paid resource or an upgrade. Do not paste credentials in tickets, commits or chat.
 
-## Release and validate
+## 1. Collect the nine dashboard inputs
 
-Run from the branch root in PowerShell. Supply the variables in the host configuration or in a private .env for Node. On the host use the build command `npm ci && npm run build` and the startup command `npm start`. Install development dependencies during build. With NODE_ENV already set to production use the explicit install below.
+| Render key | Value |
+|---|---|
+| MONGODB_URI | Private Atlas SRV URI including the database name |
+| FIREBASE_PROJECT_ID | Firebase web config projectId |
+| VITE_FIREBASE_API_KEY | Firebase web config apiKey |
+| VITE_FIREBASE_AUTH_DOMAIN | Firebase web config authDomain, normally PROJECT_ID.firebaseapp.com |
+| VITE_FIREBASE_APP_ID | Firebase web config appId |
+| PUSHER_APP_ID | Channels app_id |
+| PUSHER_KEY | Channels key |
+| PUSHER_SECRET | Private Channels secret |
+| PUSHER_CLUSTER | Channels cluster, e.g. ap1 |
+
+- [Atlas](https://cloud.mongodb.com/) — create a project and [Free cluster](https://www.mongodb.com/docs/atlas/reference/free-shared-limitations/) close to Singapore. Under Database & Network Access, create a database user with password authentication and readWrite scoped to the lab05 database. Restrict the user to this cluster. Under Connect → Drivers choose Node.js and copy the SRV string. Replace the credentials locally, percent-encoding reserved characters in the username or password. Insert lab05 between the slash and the question mark, as in `…@CLUSTER.mongodb.net/lab05?retryWrites=true&w=majority`. Substitute the actual Atlas hostname. Keep TLS enabled. No seed is necessary. The IP access list is configured in step 3.
+- [Firebase](https://console.firebase.google.com/) — create a [Spark](https://firebase.google.com/pricing) project without Cloud Billing. Add a [Web app](https://firebase.google.com/docs/web/setup) and open its Firebase configuration. No Firebase Hosting, Firestore or storage is required. Under Authentication → Sign-in method, [enable Google](https://firebase.google.com/docs/auth/web/google-signin), choose the support email and save. Keep the Firebase authDomain. The server checks [ID tokens using the project ID](https://firebase.google.com/docs/auth/admin/verify-id-tokens) and Google's public signing certificates. No private service account key is requested for this verification-only flow. Do not set FIREBASE_AUTH_EMULATOR_HOST.
+- [Pusher](https://dashboard.pusher.com/) — choose [Channels Sandbox](https://pusher.com/channels/pricing/), create an app, select Singapore ap1 if available, require TLS and leave client events disabled. Copy the four values from [App Keys](https://pusher.com/docs/channels/getting_started/javascript/). The public key and cluster reach the browser. The secret stays on the server.
+
+## 2. Deploy the Blueprint
+
+Use [Open HW3 in Render](https://render.com/deploy?repo=https://github.com/Aquarista01/24520039-DangHoaiAn-Lab05/tree/hw3-realtime-chat) or select New → Blueprint in [Render](https://dashboard.render.com/). Authorize access to Aquarista01/24520039-DangHoaiAn-Lab05 only. Choose the **hw3-realtime-chat** branch and **render.yaml** at its root. Review the [Blueprint](https://render.com/docs/infrastructure-as-code) plan. It must contain one Free Node web service in Singapore, with no other resources. Enter the nine variables directly in the secure prompts. Choose Deploy Blueprint. Use a single service if one was already created through a connected workspace.
+
+The Blueprint installs dev dependencies for Vite and runs node scripts/renderBuild.js. This maps the public Firebase project ID and Pusher key and cluster to Vite fields. It excludes the database URI, Pusher secret and unknown VITE_ keys. Keep VITE_API_BASE_URL unset for same-origin requests. FRONTEND_ORIGIN defaults to Render's HTTPS RENDER_EXTERNAL_URL. The start command runs node server/start.js. The health route is /api/health. Branch auto-deploy is off. Use Manual Deploy → Deploy latest commit after updating settings. Turn off Blueprint Auto Sync too if you want to review future YAML changes before applying them.
+
+## 3. Finish network access and OAuth
+
+1. In the Render service, select [Connect → Outbound](https://render.com/docs/outbound-ip-addresses). Add each listed outbound range to the Atlas [IP access list](https://www.mongodb.com/docs/atlas/security/ip-access-list/) as a separate entry. These ranges are shared. Keep database credentials private and permissions narrow. Avoid 0.0.0.0/0. If the initial deployment timed out before you added the ranges, deploy the latest commit again after the entries become active.
+2. Copy the actual public hostname assigned by Render. In Firebase Authentication → Settings → [Authorized domains](https://firebase.google.com/docs/auth/faq-and-troubleshooting), add only that hostname, without https:// or a path. If OAuth is in testing mode, allow the intended test accounts. Restrict any HTTP-referrer-limited Firebase web key to the required app and auth origins.
+3. Check that the deployed branch and commit match GitHub. The health check confirms MongoDB and change-stream readiness. It cannot confirm external Google or Pusher authorization.
+
+## 4. Verify from Windows PowerShell
+
+Use Node 24, Edge, the project root and the actual service URL. The first command group sends no messages.
 
 ~~~powershell
-npm.cmd ci --include=dev
-npm.cmd run build
-npm.cmd start
+npm.cmd ci
+$origin = Read-Host 'Paste the service HTTPS origin'
+npm.cmd run test:live -- $origin
 ~~~
 
-The alternative Dockerfile accepts the same public build arguments and runs as a non-root user. With public build variables already exported in PowerShell:
+For a dedicated test room database only, this optional check opens two isolated browser windows. Sign in manually with a different test account in each. The check writes two labeled samples, verifies delivery, room switching, history after reload and sign-out. It leaves both samples in the database. No password, token or browser storage export is required.
 
 ~~~powershell
-docker build --build-arg VITE_API_BASE_URL --build-arg VITE_FIREBASE_API_KEY --build-arg VITE_FIREBASE_PROJECT_ID --build-arg VITE_FIREBASE_AUTH_DOMAIN --build-arg VITE_FIREBASE_APP_ID --build-arg VITE_PUSHER_KEY --build-arg VITE_PUSHER_CLUSTER -t lab05-chat .
+npm.cmd run test:live -- $origin --write-samples
 ~~~
 
-Inject backend secrets at runtime via the host, never as image build arguments. Configure readiness on GET /api/health. Expect HTTP 200 with ok true when MongoDB and the stream are ready, 503 while unavailable. This check does not certify external provider credentials. Set a 40-second startup grace period. Allow SIGTERM cleanup. With FRONTEND_ORIGIN defined locally:
+If Google disallows the automated browser, use two normal browser profiles for manual verification. Confirm one active Pusher WebSocket per tab in DevTools, isolation and no duplicate messages after 21 sends. A local emulator pass does not establish live delivery. Record only sanitized results and the public URL.
 
-~~~powershell
-Invoke-RestMethod "$env:FRONTEND_ORIGIN/api/health"
-~~~
+## Other hosting options
 
-Confirm unauthorized requests return 401. Sign in using two independent Google accounts, send disposable sample messages in approved test rooms, verify private subscription authorization, one active WS per tab, scoped delivery, persisted history and sign-out. Check provider dashboards. Stop a failed release and restore the previous build without deleting messages. The local emulator command is exclusively for development.
+For non-Render hosts use .env.example, explicit FRONTEND_ORIGIN and all public VITE_ settings, a long-running Node 24 service with HTTPS and a single watcher. Build with npm ci --include=dev and npm run build. Run npm start with backend secrets provided at runtime. For Docker, pass only public VITE_ settings as build arguments and secrets through the host at runtime. Probe /api/health for 200, allow shutdown cleanup, and roll back the build without deleting messages if checks fail.
 
 ### MongoDB compatibility
 
-Use npm with the committed lockfile. The lab requires Mongoose 8. The manifest pins Mongoose 8.24.15 and scopes overrides to its MongoDB driver (7.10.1) and BSON (7.4.0). This includes the [SRV fix](https://github.com/advisories/GHSA-qmhq-mh7j-xr7c) and [OIDC fix](https://github.com/advisories/GHSA-c5cf-gf4q-92vj). The test replica uses mongodb-memory-server-core 12.0.0.
-
-This combination exceeds the driver's and BSON library's version ranges declared by Mongoose 8.24.15. The regression suite covers this app's database operations. Upstream compatibility across all Mongoose APIs remains unverified. Recheck the dependency tree, tests and staging environment whenever a pin changes. See the [driver 7 migration guide](https://www.mongodb.com/docs/drivers/node/current/upgrade/).
-
-Keep the existing explicit-host policy. Use a standard `mongodb://` URI with replica hosts, database, replicaSet and TLS options. Use SCRAM credentials. The URI validator still rejects SRV and OIDC.
-
-## Production readiness review · 2026-12-17
-
-The release check used a clean production dependency install, built assets, a disposable MongoDB replica and placeholder provider configuration. The Node entry served the UI and health endpoint, and denied unauthenticated room access. Health only checks database and stream readiness. A successful build with empty frontend variables still leaves sign-in unavailable.
-
-| Area | Evidence from the workspace | Remaining check |
-|---|---|---|
-| Hosting | No configured public origin or deployment target was available. | Assign one persistent process, configure TLS, origin, production environment and health probe. |
-| Database | Replica tests ran locally. No deployment URI was supplied. | Provide an Atlas or replica connection with explicit hosts, configure network access and verify Change Streams in staging. |
-| Firebase | Auth Emulator, modular client and Admin SDK were tested locally. No live project settings or credentials were available. | Configure the web app, authorized domain, Google sign-in and service identity. Verify real tokens on the deployed host. |
-| Channels | The local relay accepted signed private subscriptions. Hosted credentials were absent. | Supply the app ID, cluster, key and server secret. Verify delivery, isolation and reconnect with real accounts. |
-| Build and release | Local Node deployment path tested. Docker CLI found, engine unavailable. | Supply public Vite variables at build time. For the optional container route, build and run the image on a working engine. |
-
-Keep only public web configuration in Vite variables. Never deploy the emulator bundle. After configuration, run the two-account checks above and record the public URL and results before marking this release live.
+The lab pins Mongoose 8.24.15, MongoDB driver 7.10.1 and BSON 7.4.0 via scoped overrides. The driver includes the [SRV](https://github.com/advisories/GHSA-qmhq-mh7j-xr7c) and [OIDC](https://github.com/advisories/GHSA-c5cf-gf4q-92vj) fixes. The versions exceed Mongoose 8's declared driver and BSON ranges. The app's tests cover its own paths only. Keep the lockfile, repeat tests and audit on version changes, and verify the target cluster before release. The Render build requires the restricted Atlas SRV format. Non-Render replica setups may use explicit hosts and SCRAM.

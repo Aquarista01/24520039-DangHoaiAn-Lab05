@@ -30,7 +30,11 @@ Visit http://127.0.0.1:4173 in two separate browser profiles. Select Try emulato
 
 GET /api/health returns readiness. Other paths require Authorization Bearer. GET /api/rooms returns two room descriptors. GET /api/rooms/:roomId/messages returns up to 100 messages oldest first. POST to the same URL accepts exactly {text} and returns 201 with the stored document. POST /api/pusher/auth accepts {socket_id,channel_name}. See CONTRACTS.md for statuses. Room IDs are community-appeal and hen-ho-khong-yeu. Separate retries can create separate messages. An unconfirmed send is left editable. Check history before repeating it.
 
-## Real configuration
+## Free hosted demo
+
+Review [the nine inputs and rollout steps](DEPLOYMENT.md) before opening [the HW3 Render Blueprint](https://render.com/deploy?repo=https://github.com/Aquarista01/24520039-DangHoaiAn-Lab05/tree/hw3-realtime-chat). Use one Free service. The live test command is read-only unless you explicitly opt into two sample messages.
+
+## Other hosting configurations
 
 Follow [DEPLOYMENT.md](DEPLOYMENT.md) for every variable in .env.example, provider setup, Atlas, TLS and hosting. Copy .env.example to .env, supply your own credentials, run `npm.cmd run build` then `npm.cmd start`. For development with the real API on 3000, use NODE_ENV=development, FRONTEND_ORIGIN=http://localhost:5173 and a blank VITE_API_BASE_URL. Run `npm.cmd run dev` separately with that origin authorized in Firebase.
 
