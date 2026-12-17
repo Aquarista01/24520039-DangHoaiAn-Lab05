@@ -16,7 +16,12 @@ Windows · Node 24.21.0 · npm 11.19.0 · Edge via Playwright. Commands run from
 | Architecture | Static inspection of AppProvider, domain and hook | split, no filter effects, cleanup | verified | PASS |
 | Accessibility | Lighthouse 13.9.0 mobile navigation on built demo in Edge | at least 95 | 100 | PASS |
 | Driver restrictions | npm.cmd ci and npm.cmd test · uri.test.js | Explicit hosts and SCRAM | Clean clone install, refused SRV and OIDC, all concurrency cases repeated | PASS |
-| Runtime dependencies | npm.cmd audit and npm.cmd audit --omit=dev | No alerts | Full audit shows 3 critical entries (MongoDB, memory server and Mongoose). Omit-dev reports 0 despite npm ls --omit=dev confirming the same driver 6.22.0. See README. | FAIL |
+| Driver compatibility | npm.cmd ci, npm.cmd ls mongoose mongodb bson and tests/driver.test.js | Mongoose 8, patched driver and compatible values | 8.24.15, 7.10.1 and 7.4.0. ObjectId and Decimal128 round trips passed | PASS |
+| Production dependencies | npm.cmd audit --omit=dev | 0 findings | 0 across all severities | PASS |
+| Full dependency tree | npm.cmd audit | 0 critical | 3 critical before, 0 critical after. No findings at any severity. | PASS |
+| Isolated production install | npm.cmd ci --omit=dev and node server/start.js with a disposable replica | static and API responses | GET / and GET /api/v2/reels returned 200. Unauthenticated PATCH endorsement returned 401 | PASS |
 | Production and device performance | External service or frame profiling | deployed, sustained 60 fps | Only local media and browser tests | NOT VERIFIED |
 
-Seven Node tests and five Playwright cases. The rollback injection replaces the update function only. Transactions and index enforcement run on a real disposable replica. The accessibility score covers initial navigation only.
+Nine Node tests and five Playwright cases. The rollback injection replaces the update function only. Transactions and index enforcement run on a real disposable replica. The accessibility score covers initial navigation only.
+
+The driver refresh repeated the complete Node and Playwright suites and production build. Lighthouse results above are from the earlier UI verification. The production smoke test used local infrastructure and disposable settings.

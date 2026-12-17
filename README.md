@@ -37,6 +37,10 @@ src/domain.js derives pagination, regional deltas and status. AppProvider separa
 
 [Contracts](CONTRACTS.md) · [Tasks](TASK_DECOMPOSITION.md) · [Verification](VERIFICATION_REPORT.md) · [Audit](AI_FAILURE_AUDIT.md) · [Rules](project-rules.md)
 
-### Driver constraint
+### MongoDB compatibility
 
-Use a standard mongodb:// URI listing replica hosts, replicaSet and TLS settings explicitly. For Atlas choose the standard connection format. Use SCRAM credentials. This lab pins Mongoose 8 and overrides the bundled Node driver to 6.22.0 for the [timeout fix](https://github.com/advisories/GHSA-77w5-j825-v4qm). This override exceeds Mongoose's default patch range. Direct connection tests exercise the override. The server refuses SRV URIs and explicit non-SCRAM mechanisms to avoid the [SRV](https://github.com/advisories/GHSA-qmhq-mh7j-xr7c) and [OIDC](https://github.com/advisories/GHSA-c5cf-gf4q-92vj) paths. These configuration limits do not patch the dependencies. Before a public release, migrate to a supported combination with all driver fixes or obtain a backport, then repeat the tests and npm audit.
+Use npm with the committed lockfile. The lab requires Mongoose 8. The manifest pins Mongoose 8.24.15 and scopes overrides to its MongoDB driver (7.10.1) and BSON (7.4.0). This includes the [SRV fix](https://github.com/advisories/GHSA-qmhq-mh7j-xr7c) and [OIDC fix](https://github.com/advisories/GHSA-c5cf-gf4q-92vj). The test replica uses mongodb-memory-server-core 12.0.0.
+
+This combination exceeds the driver's and BSON library's version ranges declared by Mongoose 8.24.15. The regression suite covers this app's database operations. Upstream compatibility across all Mongoose APIs remains unverified. Recheck the dependency tree, tests and staging environment whenever a pin changes. See the [driver 7 migration guide](https://www.mongodb.com/docs/drivers/node/current/upgrade/).
+
+Keep the existing explicit-host policy. Use a standard `mongodb://` URI with replica hosts, database, replicaSet and TLS options. Use SCRAM credentials. The URI validator still rejects SRV and OIDC.

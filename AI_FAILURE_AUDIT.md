@@ -66,7 +66,7 @@ Review covered reactive socket loops, Firebase v8, legacy Mongoose callbacks, de
 + function useReelPlayback
 ~~~
 
-## H1-A5 · Environment limitation
+## H1-A5 · Original limitation (superseded by the remediation below)
 
 - Instruction — Keep Mongoose 8 and check dependencies.
 - Scope — package.json, server/store.js, server/databaseUri.js.
@@ -80,4 +80,22 @@ Review covered reactive socket loops, Firebase v8, legacy Mongoose callbacks, de
 ~~~diff
 - await mongoose.connect(uri)
 + await mongoose.connect(databaseUri(uri))
+~~~
+
+## H1-A6 · Dependency remediation
+
+- Instruction — Clear critical findings while keeping Mongoose 8.
+- Files — package.json, package-lock.json, tests/driver.test.js.
+- Prior finding — The H1-A5 URI restrictions left driver 6.22.0 in the dependency tree. The full audit still listed mongodb, mongoose and mongodb-memory-server-core as critical.
+- Cause — No release in the pinned 6.x line covered both advisories. Driver 7 also requires compatible BSON values.
+- Diagnosis — The version regression test failed on the installed 6.22.0 driver before remediation.
+- Expected — Mongoose 8, a patched runtime driver, consistent BSON and zero critical audit results.
+- Change — Use scoped npm overrides and a test replica library that depends on driver 7.
+- Verification — npm ci, npm ls mongoose mongodb bson, npm test, npm run test:browser, npm run build, npm audit, npm audit --omit=dev.
+- Result — 9 Node cases and 5 Playwright cases passed. Both audits returned zero critical entries. Production dependencies returned zero findings across all severities.
+- Resolution — aa9ad45 · Critical entries resolved. See the compatibility caveat in README.md.
+
+~~~diff
+- "overrides": { "mongodb": "6.22.0" }
++ "overrides": { "mongoose": { "mongodb": "7.10.1", "bson": "7.4.0" } }
 ~~~
