@@ -1,8 +1,11 @@
-# Foundation milestones
+# Homework 3 · functional slices
 
-| ID | Scope and files | Contract and acceptance | Verification | Status |
-|---|---|---|---|---|
-| F1 | Foundation · root guides and contracts | Define stable data, actions and branch boundaries before feature code | Inspect common tree and repository refs | Defined · 8b5f7ba |
-| F2 | Foundation · src, package files, browser configuration | Independent build and reusable demonstration records | npm ci and npm run build | Scaffold · 81c39b7 |
-| S1 | Local · provider and archive adapter | Filter, page and theme isolation work together | Browser integration | Planned |
-| S2 | Local · REST feed adapter | API truth, pending/error states and playback isolation | Browser and real database | Planned |
+See CONTRACTS.md for the component and protocol details. References follow verification.
+
+| Task | Objective | Files | Input → output | Acceptance and tests | Status | Commit |
+|---|---|---|---|---|---|---|
+| H3-01 | Merge room history and events | src/domain.js, src/rooms.js, tests/domain.test.js | scoped messages → immutable sorted unique state | duplicate, stale history, deterministic tie, room reset | Planned | Pending |
+| H3-02 | Authenticate and authorize chat | server/app.js, server/model.js, server/middleware, tests/api.test.js | Bearer + allowed room + text → stored message or rejection | token failures, identity injection, private auth, Mongo isolation | Planned | Pending |
+| H3-03 | Publish inserts and recover | server/stream.js, server/start.js, tests/stream.test.js | Mongo insert → one private channel | real replica, retry failure, shutdown, single watcher | Planned | Pending |
+| H3-04 | Connect Google login and live room UI | src/, tests/local.js, tests/chat.spec.js, firebase.json | session → subscription, history and composer | Auth Emulator, local WebSocket protocol, 20+ sends, burst, switch, logout, focus, 375/600/768/1440 | Planned | Pending |
+| H3-05 | Package production service | Dockerfile, .dockerignore, DEPLOYMENT.md, .env.example | public build args and server secrets → long-running Node service | build, check health, reject missing credentials and review secrets | Planned | Pending |

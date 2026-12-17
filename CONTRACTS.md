@@ -1,9 +1,7 @@
-# Shared contracts
+# Homework 3 · communication contracts
 
-Each reel has a stable 24-character hexadecimal _id, title, player, tag, tournamentStage, description, videoUrl, fps, verticalRecoilDeg and numeric endorsements. The fixture represents fictional measurements.
+React session boundary resets all state on logout or UID change. AppProvider splits reducer subscriptions. RoomSelector owns navigation and mobile drawer focus. ChatWorkspace combines chronological history with incoming messages and POST responses by stable _id. Subscribe before refreshing, abort outdated history and refresh after reconnect. One Pusher client per authenticated session. Never depend on messages in a socket effect.
 
-App state starts at theme dark, activeTab reels, filterTag and playerFilter empty, currentPage 1, pageSize 6 and evidenceList an array. Actions carry {type, payload}. UPDATE_ENDORSEMENT accepts {_id, endorsements}. Filter and size transitions reset the page. The archive accepts {state, dispatch}; it clamps the displayed page against current inputs.
+GET /api/health is public. Verified Firebase bearer required for GET /api/rooms, GET and POST /api/rooms/:roomId/messages and POST /api/pusher/auth with socket_id and channel_name. Every authenticated member may join either listed room. Deny unknown rooms. Body is exactly {text} trimmed to 1–1000 characters. The server derives identity and role. Return JSON, 200 read, 201 insert, 400 invalid, 401 authentication, 403 scope, 500 unexpected. History contains the latest 100 messages. No automatic resend.
 
-ReelsFeed accepts {items, onEndorse}. onEndorse(id) resolves to the updated document. PATCH /api/v2/reels/:id/endorse accepts an empty body, increments once and returns that document. GET collection returns an array. GET by ID returns one document. API errors use {error: string}. Increment is non-idempotent.
-
-Sprint 1 connects provider and archive. Sprint 2 connects feed and REST service through a local adapter. Neither adapter belongs on main.
+Single Node process runs one insert-only MongoDB Change Stream and awaits Pusher trigger on private-room-<roomId>, event message. Retry with bounded backoff. Deduplicate in the browser. No exactly-once guarantee. Test local protocol and Auth Emulator independently of paid infrastructure.
