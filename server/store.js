@@ -1,3 +1,4 @@
+import { databaseUri } from './databaseUri.js';
 import mongoose, { Schema } from 'mongoose';
 const text = { type: String, required: true, trim: true, maxLength: 120 };
 const metric = { type: Number, required: true, validate: Number.isFinite };
@@ -38,7 +39,7 @@ const signature = new Schema(
 signature.index({ reelId: 1, voterHash: 1 }, { unique: true });
 export const Signature = mongoose.model('AppealSignature', signature);
 export async function connect(uri) {
-  await mongoose.connect(uri);
+  await mongoose.connect(databaseUri(uri));
   const hello = await mongoose.connection.db.admin().command({ hello: 1 });
   if (!hello.setName && hello.msg !== 'isdbgrid')
     throw Error('Replica set required');
