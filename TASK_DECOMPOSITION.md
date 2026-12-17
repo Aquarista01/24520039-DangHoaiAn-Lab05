@@ -1,8 +1,9 @@
-# Foundation milestones
+# Homework 2 · functional slices
 
-| ID | Scope and files | Contract and acceptance | Verification | Status |
-|---|---|---|---|---|
-| F1 | Foundation · root guides and contracts | Define stable data, actions and branch boundaries before feature code | Inspect common tree and repository refs | Defined · 8b5f7ba |
-| F2 | Foundation · src, package files, browser configuration | Independent build and reusable demonstration records | npm ci and npm run build | Scaffold · 81c39b7 |
-| S1 | Local · provider and archive adapter | Filter, page and theme isolation work together | Browser integration | Planned |
-| S2 | Local · REST feed adapter | API truth, pending/error states and playback isolation | Browser and real database | Planned |
+See CONTRACTS.md for the component and protocol details. References follow verification.
+
+| Task | Objective | Files | Input → output | Acceptance and tests | Status | Commit |
+|---|---|---|---|---|---|---|
+| H2-01 | Serve demo evidence and policy | server/, public/, tests/api.test.js | id → telemetry or signed UTC difference | known, unknown, missing timestamps, 101st request and policy paths | Planned | Pending |
+| H2-02 | Bind three strict tools and consent | src/agent/, tests/tools.test.js | closed schema → structured result, local draft on approval only | reject injection, mismatch, denial, timeout, cancellation, duplicate and partial registration | Planned | Pending |
+| H2-03 | Build human workspace | src/App*, src/domain.js, src/styles, tests/*.spec.js | selection → inspector, tools, proposal, manual dialog | StrictMode, unsupported or native detection, keyboard, mobile through desktop | Planned | Pending |

@@ -1,10 +1,9 @@
-# Engineering rules
+# Lab 05 engineering rules
 
-Use React 19 functional components, createRoot, StrictMode, JavaScript modules, native HTML, Vite and CSS. Use Express 5 and Mongoose 8 in the service branch. Keep each exercise independently runnable from the common ancestor.
+Use English, functional React 19 with createRoot and StrictMode, Vite, native semantic HTML, CSS and JavaScript modules. Use Express 5 async handlers. Only use dependencies in the lockfile for the roles documented in README. Use Node 24, node:test and Playwright. Reject obsolete Mongoose callbacks/flags, Firebase namespaces, legacy render APIs, jQuery, Bootstrap, MUI v4, react-ticker and global state libraries.
 
-- Reducers are deterministic and immutable. Separate state and dispatch subscriptions. Verify theme isolation by counting actual renders.
-- Derive filtering and pagination during render. Key list items by stable document ID. Use effects for external resources and clean up subscriptions, media and pending reads.
-- Provide semantic names, keyboard focus, 44px controls, fluid layouts and reduced motion. Treat telemetry as demonstration data.
-- Render text through JSX. Keep credentials on the server. Accept only specified API inputs and return sanitized errors.
-- Avoid legacy callbacks, deprecated connection flags, DOM injection, legacy React APIs, UI frameworks and unnecessary state.
-- Define contracts and failing checks before each functional slice. Inspect diffs, run relevant checks, commit real changes atomically and record measured results. Keep integration adapters local.
+Keep useReducer pure and immutable. Split state and dispatch subscriptions, memoize expensive leaves, derive presentation from inputs and key records by persistent ID. Effects only synchronize external resources with honest dependencies. Abort stale work and remove observers, timers and listeners. Use visible labels, focus indicators, 44 px targets, AA contrast, reduced motion and keyboard controls. Validate at trust boundaries. Render text safely. Keep credentials outside Git and client bundles. Use same-origin requests unless a specific origin is authorized.
+
+Inspect the base first. Define contracts, add a failing test, implement a small slice, refactor, check the diff and relevant tests, update task progress and commit with Conventional Commits. Verify production builds and mobile, tablet and desktop behavior. Never test writes against production. Review AI output against the specification, record genuine defects separately from design risks, distinguish fixtures from live verification and never fabricate measurements, provenance or approval.
+
+Use Zod 4 for strict runtime validation and JSON Schema generation. Never trust agents, HTML, or external text as consent. No mutation endpoints.

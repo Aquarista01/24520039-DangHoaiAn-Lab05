@@ -1,9 +1,7 @@
-# Shared contracts
+# Homework 2 · dual interface contract
 
-Each reel has a stable 24-character hexadecimal _id, title, player, tag, tournamentStage, description, videoUrl, fps, verticalRecoilDeg and numeric endorsements. The fixture represents fictional measurements.
+Express GET /api/v2/reels returns {reelId,player}[] and /:id/telemetry or /:id/timeline returns demo values and UTC evidence minus scenario time in ms (null with a warning if missing). Limit 100 reads per IP per minute in one process. No POST, external publishing or credentials. Untrusted JSON is strictly parsed.
 
-App state starts at theme dark, activeTab reels, filterTag and playerFilter empty, currentPage 1, pageSize 6 and evidenceList an array. Actions carry {type, payload}. UPDATE_ENDORSEMENT accepts {_id, endorsements}. Filter and size transitions reset the page. The archive accepts {state, dispatch}; it clamps the displayed page against current inputs.
+queryEvidenceTelemetry and compareBanTimeline take only reelId. draftCommunityAppeal adds verifiedData with exactly fps, verticalRecoilDeg and syncOffsetMs. Check against the application fixture before preparing immutable plain text. All tools return {ok,data} or {ok:false,error}. No model-supplied prose or actions. Explicit client callback and affirmative human choice are both required for agent staging. Human manual mode uses a separate native HTML dialog. Reject missing consent, cancellation, unmount or timeout. Agent reads never dispatch.
 
-ReelsFeed accepts {items, onEndorse}. onEndorse(id) resolves to the updated document. PATCH /api/v2/reels/:id/endorse accepts an empty body, increments once and returns that document. GET collection returns an array. GET by ID returns one document. API errors use {error: string}. Increment is non-idempotent.
-
-Sprint 1 connects provider and archive. Sprint 2 connects feed and REST service through a local adapter. Neither adapter belongs on main.
+Target feature-detected navigator.modelContext, Chrome document.modelContext and draft window.toolManager, one registry per owner. Use explicit removal where provided or AbortSignal. See https://developer.chrome.com/docs/ai/webmcp/imperative-api and https://webmachinelearning.github.io/webmcp/ . Neither current document promises requestUserInteraction. Do not synthesize it for native agents.
