@@ -20,12 +20,12 @@ Windows · Node 24.21.0 · npm 11.19.0 · Edge via Playwright. Commands run from
 | Production dependencies | npm.cmd audit --omit=dev | 0 findings | 0 across all severities | PASS |
 | Full dependency tree | npm.cmd audit | 0 critical | 3 critical before, 0 critical after. Firebase CLI 16 brings tar 8.1.9. No high findings remain. Seven moderate findings remain in dev dependencies. | PASS |
 | Isolated production install | npm.cmd ci --omit=dev and node server/start.js with a disposable replica | static and API responses | GET / and GET /api/health returned 200. Unauthenticated GET /api/rooms returned 401 | PASS |
-| Hosted providers | Live Google OAuth, production token signatures, Pusher WS and Atlas | verified service access | No provider credentials | NOT VERIFIED |
-| Deployment | docker version and host configuration review | working image and public TLS endpoint | Docker engine offline, no authorized production host or service configuration | NOT VERIFIED |
-| Burst | chat.spec.js · 50 concurrent HTTP writes through local stream to DOM | 50 within 2 s | 422 ms, all 50 present | PASS |
+| Hosted providers | Live Google OAuth, production token signatures, Pusher WS and Atlas | verified service access | Atlas provisioned, application credentials pending | NOT VERIFIED |
+| Deployment | docker version and host configuration review | working image and public TLS endpoint | Docker engine offline, no live service verified | NOT VERIFIED |
+| Burst | chat.spec.js · 50 concurrent HTTP writes through local stream to DOM | 50 within 2 s | 537 ms, all 50 present | PASS |
 | Accessibility | Lighthouse 13.9.0 · Edge local emulator navigation | 95 or higher | 100 | PASS |
 
-12 Node tests and 5 Playwright cases passed. Browser timing is one local sample. The local socket fixture emulates the Pusher service protocol, not its production availability or latency. No Google account or hosted provider was contacted for login. The emulator build is separate from dist. Docker packaging was reviewed statically. Production is NOT DEPLOYED.
+14 Node tests and 5 Playwright cases passed. Browser timing is one local sample. The local socket fixture emulates the Pusher service protocol, not its production availability or latency. No Google account or hosted provider was contacted for login. The emulator build is separate from dist. Docker packaging was reviewed statically. Production is NOT DEPLOYED.
 
 The driver refresh repeated the complete Node and Playwright suites and production build. Lighthouse results above are from the earlier UI verification. The production smoke test used local infrastructure and disposable settings.
 
@@ -36,3 +36,10 @@ The driver refresh repeated the complete Node and Playwright suites and producti
 - PASS — Local production-only server with a simulated RENDER_EXTERNAL_URL and disposable replica returned the expected CORS origin, HTTP 200 for / and /api/health, and 401 for unauthenticated /api/rooms.
 - PASS — The two-session live-check routine ran against the Auth Emulator and local relay, including delivery, channel switching, persistence and logout. Production npm audit returned zero findings.
 - NOT VERIFIED — No Render service or live credentials were available. The public URL, Google OAuth, hosted Atlas and Pusher end-to-end checks remain pending. No live sample messages were sent.
+
+## Hosting readiness
+
+- PASS — Atlas reported one Free cluster in AWS Singapore in the dedicated HW3 project. The initial check found zero database users and zero IP entries. No application traffic or messages were sent to Atlas.
+- PASS — railway.json validated against the [Railway schema](https://railway.com/railway.schema.json) with Ajv 2020. Local tests checked the Dockerfile entry point, public build inputs, health route, retry limit and exact Render and Railway host suffixes.
+- PASS — npm test, npm run build, npm run test:browser and npm audit --omit=dev. Local delivery used one socket after 21 sends. All 50 burst messages arrived in 537 ms.
+- BLOCKED — No end-to-end verification with the hosted providers. No Railway resources were created. A schema check does not build or run the image.

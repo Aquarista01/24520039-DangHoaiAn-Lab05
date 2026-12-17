@@ -6,3 +6,9 @@ GET /api/health is public. Verified Firebase bearer required for GET /api/rooms,
 
 Single Node process runs one insert-only MongoDB Change Stream and awaits Pusher trigger on private-room-<roomId>, event message. Retry with bounded backoff. Deduplicate in the browser. No exactly-once guarantee. Test local protocol and Auth Emulator independently of paid infrastructure.
 Render deploys one Free Node web service from hw3-realtime-chat. The build maps nine dashboard settings to six public Firebase and Pusher fields. Atlas SRV requires a named database on mongodb.net, SCRAM and enforced TLS. Live writes are opt-in on a dedicated lab service after interactive Google login. Local tests and public verification remain separate.
+
+## Railway fallback
+
+Use the existing Node 24 Dockerfile for a single web service. Only public Vite settings may enter the build. Use the image entry point and probe /api/health so an unavailable MongoDB watcher blocks rollout. Bound crash retries. Keep Atlas access restricted to verified egress addresses. Hosting remains blocked without a verified network path and provider credentials.
+
+The live verifier accepts a single HTTPS service label on onrender.com or up.railway.app. Reject credentials, explicit ports, other hosts, nested subdomains, paths beyond / and query or fragment data.

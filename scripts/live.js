@@ -1,6 +1,6 @@
 import { chromium, expect } from '@playwright/test';
-import { renderOrigin, publicChecks, exerciseRooms } from './release.js';
-const origin = renderOrigin(process.argv[2]);
+import { serviceOrigin, publicChecks, exerciseRooms } from './release.js';
+const origin = serviceOrigin(process.argv[2]);
 const write = process.argv[3] === '--write-samples';
 await publicChecks(origin);
 const browser = await chromium.launch({

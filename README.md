@@ -32,7 +32,7 @@ GET /api/health returns readiness. Other paths require Authorization Bearer. GET
 
 ## Free hosted demo
 
-Review [the nine inputs and rollout steps](DEPLOYMENT.md) before opening [the HW3 Render Blueprint](https://render.com/deploy?repo=https://github.com/Aquarista01/24520039-DangHoaiAn-Lab05/tree/hw3-realtime-chat). Use one Free service. The live test command is read-only unless you explicitly opt into two sample messages.
+Review [the nine inputs and rollout steps](DEPLOYMENT.md) before opening [the HW3 Render Blueprint](https://render.com/deploy?repo=https://github.com/Aquarista01/24520039-DangHoaiAn-Lab05/tree/hw3-realtime-chat). Use one Free service. See the [Railway fallback](DEPLOYMENT.md#railway-free-fallback) if Render access is unavailable. The live test command is read-only unless you explicitly opt into two sample messages.
 
 ## Other hosting configurations
 

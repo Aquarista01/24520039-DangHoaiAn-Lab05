@@ -2,9 +2,13 @@ import { expect } from '@playwright/test';
 import { randomUUID } from 'node:crypto';
 import { setTimeout as sleep } from 'node:timers/promises';
 
-export function renderOrigin(value) {
-  if (!/^https:\/\/[a-z0-9][a-z0-9-]*\.onrender\.com\/?$/.test(value))
-    throw Error('Expected one HTTPS Render service origin.');
+export function serviceOrigin(value) {
+  if (
+    !/^https:\/\/[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.(?:onrender\.com|up\.railway\.app)\/?$/.test(
+      value,
+    )
+  )
+    throw Error('Expected one HTTPS Render or Railway service origin.');
   return new URL(value).origin;
 }
 export async function publicChecks(origin) {

@@ -1,6 +1,6 @@
-# Deploy HW3 with Render Free, Atlas Free, Firebase Spark and Pusher Sandbox
+# Deploy HW3 with Atlas Free, Firebase Spark and Pusher Sandbox
 
-**Status: prepared for a public lab demo. No live deployment verified yet.** One Node service serves the production React build, API and MongoDB insert watcher. Use a dedicated lab database. Any authenticated Google user who signs in can read and post to either room. Use sample messages only.
+**NOT DEPLOYED** — The free Atlas cluster is provisioned in Singapore. The app still needs the database user, a restricted access list, Firebase Google sign-in, Pusher credentials and a verified public host. Use Render Free or the [Railway fallback](#railway-free-fallback). One Node service serves the production React build, API and MongoDB insert watcher. Use a dedicated lab database. Any authenticated Google user who signs in can read and post to either room. Use sample messages only.
 
 [Render Free](https://render.com/docs/free) can sleep after 15 minutes without inbound traffic. Browser WebSockets go to Pusher, so a connected browser does not keep this server running. The watcher pauses during sleep. A cold start can take about a minute. MongoDB persists messages and the client reloads recent history on subscription. Use this deployment for demonstrations. It does not provide an always-on production SLA.
 
@@ -20,7 +20,7 @@ Stay within free quotas. Use a dedicated Render Hobby workspace without a paymen
 | PUSHER_SECRET | Private Channels secret |
 | PUSHER_CLUSTER | Channels cluster, e.g. ap1 |
 
-- [Atlas](https://cloud.mongodb.com/) — create a project and [Free cluster](https://www.mongodb.com/docs/atlas/reference/free-shared-limitations/) close to Singapore. Under Database & Network Access, create a database user with password authentication and readWrite scoped to the lab05 database. Restrict the user to this cluster. Under Connect → Drivers choose Node.js and copy the SRV string. Replace the credentials locally, percent-encoding reserved characters in the username or password. Insert lab05 between the slash and the question mark, as in `…@CLUSTER.mongodb.net/lab05?retryWrites=true&w=majority`. Substitute the actual Atlas hostname. Keep TLS enabled. No seed is necessary. The IP access list is configured in step 3.
+- [Atlas](https://cloud.mongodb.com/) — reuse the existing HW3 [Free cluster](https://www.mongodb.com/docs/atlas/reference/free-shared-limitations/) in Singapore. For a fresh installation, create a dedicated project and a single Free cluster. Under Database & Network Access, create a database user with password authentication and readWrite scoped to the lab05 database. Restrict the user to this cluster. Under Connect → Drivers choose Node.js and copy the SRV string. Replace the credentials locally, percent-encoding reserved characters in the username or password. Insert lab05 between the slash and the question mark, as in `…@CLUSTER.mongodb.net/lab05?retryWrites=true&w=majority`. Substitute the actual Atlas hostname. Keep TLS enabled. No seed is necessary. The IP access list is configured in step 3.
 - [Firebase](https://console.firebase.google.com/) — create a [Spark](https://firebase.google.com/pricing) project without Cloud Billing. Add a [Web app](https://firebase.google.com/docs/web/setup) and open its Firebase configuration. No Firebase Hosting, Firestore or storage is required. Under Authentication → Sign-in method, [enable Google](https://firebase.google.com/docs/auth/web/google-signin), choose the support email and save. Keep the Firebase authDomain. The server checks [ID tokens using the project ID](https://firebase.google.com/docs/auth/admin/verify-id-tokens) and Google's public signing certificates. No private service account key is requested for this verification-only flow. Do not set FIREBASE_AUTH_EMULATOR_HOST.
 - [Pusher](https://dashboard.pusher.com/) — choose [Channels Sandbox](https://pusher.com/channels/pricing/), create an app, select Singapore ap1 if available, require TLS and leave client events disabled. Copy the four values from [App Keys](https://pusher.com/docs/channels/getting_started/javascript/). The public key and cluster reach the browser. The secret stays on the server.
 
@@ -53,6 +53,25 @@ npm.cmd run test:live -- $origin --write-samples
 ~~~
 
 If Google disallows the automated browser, use two normal browser profiles for manual verification. Confirm one active Pusher WebSocket per tab in DevTools, isolation and no duplicate messages after 21 sends. A local emulator pass does not establish live delivery. Record only sanitized results and the public URL.
+
+## Railway Free fallback
+
+Use this path instead of steps 2 and 3 if Render sign-in is unavailable. It uses the same Atlas cluster, Firebase project and Pusher app. Run **one** copy of the watcher across all providers.
+
+1. Check [Railway Free and trial limits](https://docs.railway.com/pricing/free-plan). Use a free workspace without a payment method. A limited trial can block outbound MongoDB connections. The watcher can consume credits even when the chat is idle. The service can stop when credits run out.
+2. Confirm an outbound path to Atlas before sharing credentials. Railway [static outbound IPs](https://docs.railway.com/networking/static-outbound-ips) require Pro. For a short demo, use only a verified current service egress address with a temporary /32 Atlas entry. The address can change. Do not use the public HTTP domain's IP, a laptop IP or 0.0.0.0/0. If you cannot verify a narrow range, **stop here**. Keep the cluster locked and use a host with documented outbound ranges when available.
+3. Create an empty project and add one service. Select the GitHub repo and the **hw3-realtime-chat** branch before deploying. Use the repo root, one replica, no volume and no extra database. [Railway configuration](https://docs.railway.com/config-as-code/reference) reads railway.json. Keep the Dockerfile start command and the /api/health check. Leave PORT to the platform.
+4. In service settings, open [Public Networking](https://docs.railway.com/networking/public-networking) and choose **Generate Domain**. Add only the generated hostname to Firebase Authentication → Settings → Authorized domains. Use the Firebase project authDomain for the client.
+5. Add all nine inputs from step 1 above in service Variables. Add the following [same-service references](https://docs.railway.com/variables) and leave VITE_API_BASE_URL unset. The [Dockerfile](https://docs.railway.com/builds/dockerfiles) accepts only public client settings as build arguments. Never prefix MONGODB_URI or PUSHER_SECRET with VITE_.
+
+~~~dotenv
+FRONTEND_ORIGIN=https://${{ RAILWAY_PUBLIC_DOMAIN }}
+VITE_FIREBASE_PROJECT_ID=${{ FIREBASE_PROJECT_ID }}
+VITE_PUSHER_KEY=${{ PUSHER_KEY }}
+VITE_PUSHER_CLUSTER=${{ PUSHER_CLUSTER }}
+~~~
+
+6. Review the branch, plan, domain and variables, then deploy. Rebuild after any public config change. Require HTTP 200 on /api/health and run step 4 with the assigned HTTPS origin. Recheck Atlas access on each redeploy. Remove temporary entries when the demo ends.
 
 ## Other hosting options
 
