@@ -165,3 +165,19 @@ test('failed send stays editable and connection recovery backfills a missed inse
   await expect(page.locator('li p').filter({ hasText: sample })).toHaveCount(1);
   expect(monitor.sockets.size).toBe(1);
 });
+
+test('rehearse the opt-in release checks against local services', async ({
+  page,
+  browser,
+  baseURL,
+}) => {
+  const { exerciseRooms, publicChecks } = await import('../scripts/release.js');
+  const other = await browser.newPage({ baseURL });
+  try {
+    await publicChecks(baseURL);
+    await Promise.all([login(page), login(other)]);
+    await exerciseRooms(page, other);
+  } finally {
+    await other.close();
+  }
+});
