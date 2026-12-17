@@ -122,3 +122,46 @@ test('container drawer, focus and touch targets', async ({ page }) => {
     ).toBe(true);
   }
 });
+test('failed send stays editable and connection recovery backfills a missed insert', async ({
+  page,
+  request,
+}) => {
+  test.setTimeout(45000);
+  const monitor = observe(page);
+  const authorization = await login(page);
+  expect((await request.get('/api/health')).status()).toBe(200);
+  expect(
+    (
+      await request.get('/api/rooms', {
+        headers: { authorization: 'Bearer invalid' },
+      })
+    ).status(),
+  ).toBe(401);
+  const endpoint = '/api/rooms/community-appeal/messages';
+  const field = page.getByLabel('Message', { exact: true });
+  const sample = 'Sample recover ' + Date.now();
+  await page.route('**' + endpoint, async (r) =>
+    r.request().method() === 'POST'
+      ? r.fulfill({ status: 503, json: { error: 'Unavailable' } })
+      : r.continue(),
+  );
+  await field.fill(sample);
+  await choose(page, 'Send');
+  await expect(page.getByRole('alert')).toContainText('unconfirmed');
+  await expect(field).toHaveValue(sample);
+  await expect(page.locator('li p').filter({ hasText: sample })).toHaveCount(0);
+  await page.unroute('**' + endpoint);
+  await request.post('/test/drop-sockets');
+  await expect.poll(() => monitor.sockets.size, { timeout: 10000 }).toBe(0);
+  const missed = await request.post(endpoint, {
+    headers: { authorization },
+    data: { text: sample },
+  });
+  expect(missed.status()).toBe(201);
+
+  await expect(page.getByText('Connected', { exact: true })).toBeVisible({
+    timeout: 20000,
+  });
+  await expect(page.locator('li p').filter({ hasText: sample })).toHaveCount(1);
+  expect(monitor.sockets.size).toBe(1);
+});

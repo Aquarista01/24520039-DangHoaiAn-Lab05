@@ -55,6 +55,10 @@ const stream = watchMessages({
 });
 await stream.start();
 const app = express();
+app.post('/test/drop-sockets', (req, res) => {
+  for (const socket of ws.clients) socket.terminate();
+  res.sendStatus(204);
+});
 app.use(express.static('.local/demo'));
 app.use(
   createApp({

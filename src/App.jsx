@@ -1,4 +1,4 @@
-import { memo, useEffect, useRef, useState } from 'react';
+import { memo, useId, useEffect, useRef, useState } from 'react';
 import { onAuthStateChanged, signOut } from 'firebase/auth';
 import { auth, login, local } from './firebase.js';
 import { AppProvider, useApp, useDispatch } from './AppProvider.jsx';
@@ -86,6 +86,7 @@ function MessageList({ messages, user }) {
   );
 }
 const Composer = memo(function Composer({ user, room, sending, error }) {
+  const id = useId();
   const [text, set] = useState('');
   const dispatch = useDispatch();
   const flight = useRef();
@@ -118,9 +119,10 @@ const Composer = memo(function Composer({ user, room, sending, error }) {
   return (
     <form onSubmit={submit}>
       {error && <p role="alert">{error}</p>}
-      <label>
-        Message
+      <div className="input">
+        <label htmlFor={id}>Message</label>
         <textarea
+          id={id}
           ref={input}
           readOnly={sending}
           value={text}
@@ -129,7 +131,7 @@ const Composer = memo(function Composer({ user, room, sending, error }) {
           maxLength={1000}
           placeholder="Write to this room…"
         />
-      </label>
+      </div>
       <button className="primary" disabled={!text.trim() || sending}>
         {sending ? 'Sending…' : 'Send'}
       </button>
