@@ -18,7 +18,7 @@
     "express": "^5",
     "firebase": "^13.5.1",
     "firebase-admin": "^14.7.0",
-    "mongoose": "^8",
+    "mongoose": "8.24.15",
     "pusher": "^5",
     "pusher-js": "^8",
     "react": "^19.0.0",
@@ -28,12 +28,15 @@
   "devDependencies": {
     "@playwright/test": "^1.55.0",
     "@vitejs/plugin-react": "^5.0.0",
-    "firebase-tools": "^15",
-    "mongodb-memory-server-core": "^10.4.3",
+    "firebase-tools": "^16.0.0",
+    "mongodb-memory-server-core": "12.0.0",
     "vite": "^7.0.0",
     "ws": "^8"
   },
   "overrides": {
-    "mongodb": "6.22.0"
+    "mongoose": {
+      "mongodb": "7.10.1",
+      "bson": "7.4.0"
+    }
   }
 }
