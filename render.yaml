@@ -1,0 +1,34 @@
+services:
+  - type: web
+    name: lab05-chat-24520039
+    runtime: node
+    plan: free
+    region: singapore
+    branch: hw3-realtime-chat
+    autoDeployTrigger: "off"
+    buildCommand: npm ci --include=dev && node scripts/renderBuild.js
+    startCommand: node server/start.js
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: NODE_VERSION
+        value: "24"
+      - key: MONGODB_URI
+        sync: false
+      - key: FIREBASE_PROJECT_ID
+        sync: false
+      - key: VITE_FIREBASE_API_KEY
+        sync: false
+      - key: VITE_FIREBASE_AUTH_DOMAIN
+        sync: false
+      - key: VITE_FIREBASE_APP_ID
+        sync: false
+      - key: PUSHER_APP_ID
+        sync: false
+      - key: PUSHER_KEY
+        sync: false
+      - key: PUSHER_SECRET
+        sync: false
+      - key: PUSHER_CLUSTER
+        sync: false

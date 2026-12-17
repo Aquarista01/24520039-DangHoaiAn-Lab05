@@ -5,7 +5,8 @@ import mongoose from 'mongoose';
 import { connect } from './model.js';
 import { watchMessages } from './stream.js';
 import { createApp } from './app.js';
-const env = process.env;
+const env = { ...process.env };
+env.FRONTEND_ORIGIN ||= env.RENDER_EXTERNAL_URL;
 if (env.FIREBASE_AUTH_EMULATOR_HOST)
   throw Error('Emulator forbidden in the production entry point');
 for (const key of [
@@ -36,7 +37,14 @@ const pusher = new Pusher({
   useTLS: true,
   timeout: 5000,
 });
-await connect(env.MONGODB_URI);
+try {
+  await connect(env.MONGODB_URI);
+} catch {
+  console.error(
+    'MongoDB connection failed. Check the URI, TLS, database role and Atlas IP access list.',
+  );
+  process.exit(1);
+}
 const stream = watchMessages(pusher);
 await stream.start();
 const server = createApp({
