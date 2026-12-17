@@ -15,6 +15,8 @@ Windows · Node 24.21.0 · npm 11.19.0 · Edge via Playwright. Commands run from
 | Archive and errors | archive.spec.js · Edge, 375/768/1440 | one video, stable renders, retry, 44 px, no startup errors | 2 passed including simulated network failure | PASS |
 | Architecture | Static inspection of AppProvider, domain and hook | split, no filter effects, cleanup | verified | PASS |
 | Accessibility | Lighthouse 13.9.0 mobile navigation on built demo in Edge | at least 95 | 100 | PASS |
+| Driver restrictions | npm.cmd ci and npm.cmd test · uri.test.js | Explicit hosts and SCRAM | Clean clone install, refused SRV and OIDC, all concurrency cases repeated | PASS |
+| Runtime dependencies | npm.cmd audit and npm.cmd audit --omit=dev | No alerts | Full audit shows 3 critical entries (MongoDB, memory server and Mongoose). Omit-dev reports 0 despite npm ls --omit=dev confirming the same driver 6.22.0. See README. | FAIL |
 | Production and device performance | External service or frame profiling | deployed, sustained 60 fps | Only local media and browser tests | NOT VERIFIED |
 
-Six Node tests and five Playwright cases. The rollback injection replaces the update function only. Transactions and index enforcement run on a real disposable replica. The accessibility score covers initial navigation only.
+Seven Node tests and five Playwright cases. The rollback injection replaces the update function only. Transactions and index enforcement run on a real disposable replica. The accessibility score covers initial navigation only.

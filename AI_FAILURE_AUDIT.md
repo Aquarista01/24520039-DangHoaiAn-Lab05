@@ -65,3 +65,19 @@ Review covered reactive socket loops, Firebase v8, legacy Mongoose callbacks, de
 - function Player
 + function useReelPlayback
 ~~~
+
+## H1-A5 · Environment limitation
+
+- Instruction — Keep Mongoose 8 and check dependencies.
+- Scope — package.json, server/store.js, server/databaseUri.js.
+- Finding — npm identified advisories affecting the transitive driver.
+- Cause — Mongoose 8 pins a driver range below the complete fixes.
+- Diagnostic and verification — npm.cmd audit, npm.cmd audit --omit=dev, npm.cmd test, npm.cmd run test:browser.
+- Expected — No insecure driver options or lost transaction guarantees.
+- Actual result — Explicit host restrictions passed and all replica tests passed. The full audit reports three critical dependency entries while omit-dev reports zero. npm ls confirms driver 6.22.0 at runtime.
+- Resolution — 0b67ef7 · Partially mitigated. Public release blocked pending a patched combination.
+
+~~~diff
+- await mongoose.connect(uri)
++ await mongoose.connect(databaseUri(uri))
+~~~
